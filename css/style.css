@@ -146,3 +146,41 @@ footer { text-align: center; font-size: .78rem; font-weight: 700; color: var(--m
   .hero-copy { padding-inline: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; } }
+
+/* v0.3 — gameplay settings and progress; existing visual identity retained. */
+.player-panel { display:grid; grid-template-columns: minmax(0,2fr) repeat(3,minmax(0,1fr)); gap:14px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:20px; padding:16px 19px; margin:20px 0 0; }
+.player-level { display:flex; gap:12px; align-items:center; min-width:0; }
+.player-level > div { flex:1; min-width:0; }
+.level-emblem { display:grid; place-items:center; width:45px; height:45px; flex:none; border-radius:13px; background:#fff0c8; color:#a66a13; font-size:1.55rem; }
+.player-xp { font-size:.75rem; color:var(--muted); margin:4px 0; }
+.xp-track { height:7px; background:#eeeaf8; border-radius:20px; overflow:hidden; }
+.xp-track > div { height:100%; width:0; background:#6747e8; border-radius:20px; transition:width .2s; }
+.player-stat { display:flex; flex-direction:column; text-align:center; gap:3px; border-left:1px solid var(--line); }
+.player-stat strong { font-size:1.25rem; }
+.player-stat span { font-size:.75rem; color:var(--muted); }
+.game-settings { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:0 0 15px; }
+.game-settings label { font-size:.9rem; font-weight:800; }
+.game-settings select { min-height:44px; padding:9px 14px; border-radius:12px; background:white; border:1px solid var(--line); color:var(--ink); font:inherit; font-weight:700; }
+.game-settings > span { color:var(--muted); font-size:.8rem; }
+.quiz-stats { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.question-level { margin-right:auto; padding:7px 10px; border-radius:10px; background:#f0ecfa; color:#5e42c0; }
+.result-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+.result-stats > div { background:#f5f4fb; padding:12px 6px; border-radius:12px; display:flex; flex-direction:column; gap:4px; }
+.result-stats strong { font-size:1.45rem; }
+.result-stats span { font-size:.78rem; color:var(--muted); }
+.xp-reward { display:flex; align-items:center; flex-direction:column; gap:5px; font-size:.9rem; color:#6747e8; padding:8px 0 20px; }
+.xp-reward strong { font-size:1.35rem; }
+.storage-note:empty { display:none; }
+.storage-note { color:var(--muted); font-size:.85rem; }
+@media (max-width:620px) {
+  .player-panel { grid-template-columns:repeat(3,minmax(0,1fr)); padding:13px; gap:13px 6px; }
+  .player-level { grid-column:1/-1; }
+  .player-stat:nth-child(2) { border-left:0; }
+  .player-stat span { font-size:.7rem; }
+  .category-count { white-space:normal; text-align:right; }
+  .game-settings { gap:8px; }
+  .game-settings > span { flex-basis:100%; }
+  .quiz-top { align-items:flex-start; }
+  .quiz-stats { gap:5px; }
+  .quiz-stats .live-points { padding:7px 8px; font-size:.72rem; }
+}

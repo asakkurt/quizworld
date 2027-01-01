@@ -1,24 +1,25 @@
 # QuizWorld
 
-Türkçe bilgi yarışması platformu — ilk web prototipi.
+Türkçe bilgi yarışması platformu — v0.3.
 
 ## Çalıştırma
-`index.html` dosyasını tarayıcıda açman yeterlidir. Kurulum veya sunucu gerekmez.
+`index.html` dosyasını tarayıcıda açabilir veya GitHub Pages üzerinden oynayabilirsin. Kurulum gerekmez.
 
 ## Dosya yapısı
 - `index.html`: Sayfanın iskeleti
 - `css/style.css`: Görünüm ve mobil uyum
-- `js/questions.js`: Soru havuzu
-- `js/app.js`: Yarışma mantığı, sayaç ve puan sistemi
+- `js/questions.js`: Soru havuzu (soru, seçenekler, doğru indeks, zorluk)
+- `js/engine.js`: Soru seçimi, karıştırma ve profil kuralları
+- `js/app.js`: Ekranlar, etkileşim ve yerel kayıt
+- `tests/quizworld.test.cjs`: Otomatik oyun ve veri testleri (`node tests/quizworld.test.cjs`)
 
-## İlk sürüm özellikleri
-- 7 kategori
-- Her kategoride 5 soru
-- Soru başına 15 saniye
-- Doğru cevap başına 10 puan
-- Tarayıcıda saklanan kişisel en yüksek puan
+## Oyun kuralları
+- 7 kategori, 147 soru; her kategori için 7 kolay, 7 orta, 7 zor.
+- Her tur 5 soru. Karma modda 2 kolay, 2 orta, 1 zor rastgele soru.
+- Sorular ve seçenekler karışır; aynı turda aynı soru tekrarlanmaz.
+- Aynı kategori ve modda bir önceki turdaki soruları mümkün olduğunca kullanmaz.
+- Soru başına 15 saniye, doğru cevap başına 10 puan ve tamamlanan turda 10 XP.
+- Her 100 XP ile yeni seviye; doğru cevap serisi, tamamlanan tur sayısı ve doğruluk oranı.
+- Eski kişisel rekor korunur. İlerleme bilgisi yeni sürümden itibaren kaydedilir.
 
-## Sonraki geliştirmeler
-Rozetler, seviyeler, günlük yarışma, maskot, çevrimiçi hesaplar ve çok oyunculu mod.
-
-Not: Bu sürümde hesap, sunucu veya çevrimiçi liderlik tablosu yoktur. Puan bilgisi yalnızca kullanılan tarayıcıda saklanır.
+Not: Hesap, sunucu veya çevrimiçi liderlik tablosu henüz yoktur. Rekor ve ilerleme sadece kullanılan tarayıcıda saklanır. Zorluk etiketleri ilk editoryal değerlendirmedir; kullanıcı testleriyle iyileştirilebilir.

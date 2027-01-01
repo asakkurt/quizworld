@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f4fb">
   <title>QuizWorld – Bilgi Yarışması</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=03">
 </head>
 <body>
   <main class="app">
@@ -32,15 +32,22 @@
           <div class="art-check">✓</div>
         </div>
       </div>
+      <div class="player-panel" aria-label="Oyuncu ilerlemesi">
+        <div class="player-level"><span class="level-emblem" aria-hidden="true">★</span><div><strong>Seviye <span id="player-level">1</span></strong><div id="player-xp" class="player-xp">0 / 100 XP</div><div class="xp-track"><div id="xp-fill"></div></div></div></div>
+        <div class="player-stat"><strong id="total-rounds">0</strong><span>Yarışma</span></div>
+        <div class="player-stat"><strong id="total-accuracy">—</strong><span>Başarı</span></div>
+        <div class="player-stat"><strong id="total-streak">0</strong><span>En iyi seri</span></div>
+      </div>
       <div class="section-heading"><div><h2>Kategoriler</h2><p>Oynamak istediğin konuyu seç.</p></div><span id="category-count" class="category-count">7 kategori</span></div>
+      <div class="game-settings"><label for="difficulty">Zorluk</label><select id="difficulty"><option value="mixed">Karma</option><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select><span>Her tur 5 soru · Soru başına 15 saniye</span></div>
       <div id="categories" class="categories"></div>
     </section>
 
     <section id="quiz" class="panel quiz hidden">
-      <div class="quiz-top"><button id="exit-quiz" class="back-button" type="button">← Yarışmadan çık</button><div class="live-points">✦ <strong id="current-score">0</strong> puan</div></div>
+      <div class="quiz-top"><button id="exit-quiz" class="back-button" type="button">← Yarışmadan çık</button><div class="quiz-stats"><div class="live-points">🔥 <strong id="current-streak">0</strong> seri</div><div class="live-points">✦ <strong id="current-score">0</strong> puan</div></div></div>
       <div class="quiz-meta"><span id="category-label">Genel Kültür</span><span id="progress">1 / 5</span></div>
       <div class="progress-track"><div id="progress-bar"></div></div>
-      <div class="timer-row"><span>Kalan süre</span><strong id="timer">15</strong></div>
+      <div class="timer-row"><span id="question-level" class="question-level">Kolay</span><span>Kalan süre</span><strong id="timer">15</strong></div>
       <h2 id="question">Soru burada görünecek.</h2>
       <div id="answers" class="answers"></div>
       <p id="feedback" class="feedback" aria-live="polite"></p>
@@ -52,11 +59,15 @@
       <h2 id="result-heading">Yarışma tamamlandı!</h2>
       <p class="score-line"><strong id="final-score">0</strong><span>toplam puan</span></p>
       <p id="result-detail" class="intro"></p>
+      <div class="result-stats"><div><strong id="result-correct">0</strong><span>Doğru</span></div><div><strong id="result-wrong">0</strong><span>Yanlış</span></div><div><strong id="result-timeout">0</strong><span>Süre doldu</span></div></div>
+      <div class="xp-reward"><strong id="result-xp">+0 XP</strong><span id="level-up"></span></div>
+      <p id="storage-note" class="storage-note" aria-live="polite"></p>
       <div class="result-actions"><button id="again-btn" class="primary" type="button">Tekrar oyna ↻</button><button id="home-btn" class="secondary" type="button">Ana sayfaya dön</button></div>
     </section>
     <footer>QuizWorld</footer>
   </main>
-  <script src="js/questions.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/questions.js?v=03"></script>
+  <script src="js/engine.js?v=03"></script>
+  <script src="js/app.js?v=03"></script>
 </body>
 </html>
