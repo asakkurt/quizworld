@@ -1,48 +1,97 @@
-const fs=require('fs'), vm=require('vm'), assert=require('node:assert/strict');
-const root=require('node:path').resolve(__dirname,'..');
-const html=fs.readFileSync(root+'/index.html','utf8');
-for(const [,path] of html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css))"/g)) assert(fs.existsSync(root+'/'+path),path);
-const ids=[...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
-function makeEl(){
- const classes=new Set(),handlers={};
- return {children:[],style:{},textContent:'',disabled:false, classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c)}, addEventListener:(name,fn)=>handlers[name]=fn,click(){if(!this.disabled)handlers.click?.()},appendChild(el){this.children.push(el)},set innerHTML(value){this.children=[]}, get innerHTML(){return ''}};
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const root = require('node:path').resolve(__dirname, '..');
+const html = fs.readFileSync(root+'/index.html','utf8');
+for (const [,path] of html.matchAll(/(?:src|href)="([^"#?]+\.(?:js|css))(?:\?[^"]*)?"/g)) assert(fs.existsSync(root+'/'+path),path);
+const ids = [...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]); assert.equal(new Set(ids).size,ids.length);
+function makeEl() {
+  const classes=new Set(),handlers={};
+  return {children:[],style:{},textContent:'',value:'',disabled:false, classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c)}, addEventListener:(name,fn)=>handlers[name]=fn,click(){if(!this.disabled)handlers.click?.()},appendChild(el){this.children.push(el)},set innerHTML(value){this.children=[]}, get innerHTML(){return ''}};
 }
-const elements=Object.fromEntries(ids.map(id=>[id,makeEl()]));
-elements.quiz.classList.add('hidden');elements.result.classList.add('hidden');elements['next-btn'].classList.add('hidden');
-const localStorage=new Map();let tick=null,confirmExit=true;
-const context=vm.createContext({window:{confirm:()=>confirmExit},document:{getElementById:id=>elements[id],createElement:makeEl},localStorage:{getItem:k=>localStorage.get(k),setItem:(k,v)=>localStorage.set(k,v)},setInterval:fn=>{tick=fn;return 1},clearInterval:()=>{tick=null}});
-for(const path of ['js/questions.js','js/app.js']) vm.runInContext(fs.readFileSync(root+'/'+path,'utf8'),context);
-const data=vm.runInContext('QUIZ_DATA',context);
-const hidden=id=>elements[id].classList.contains('hidden');
-const click=(id,i)=>i===undefined?elements[id].click():elements[id].children[i].click();
-assert.equal(Object.keys(data).length,7);assert.equal(elements.categories.children.length,7);
+function boot(storage = new Map(), unavailable = false) {
+  const elements=Object.fromEntries(ids.map(id=>[id,makeEl()]));
+  elements.quiz.classList.add('hidden');elements.result.classList.add('hidden');elements['next-btn'].classList.add('hidden');elements.difficulty.value='mixed';
+  let tick=null,confirmExit=true;
+  const context=vm.createContext({
+    window:{confirm:()=>confirmExit},
+    document:{getElementById:id=>elements[id],createElement:makeEl},
+    localStorage:{getItem:k=>{if(unavailable)throw Error('disabled');return storage.get(k)},setItem:(k,v)=>{if(unavailable)throw Error('disabled');storage.set(k,v)}},
+    setInterval:fn=>{tick=fn;return 1},clearInterval:()=>{tick=null}
+  });
+  for(const path of ['js/questions.js','js/engine.js','js/app.js']) vm.runInContext(fs.readFileSync(root+'/'+path,'utf8'),context);
+  return {elements,context,storage,eval:code=>vm.runInContext(code,context),hidden:id=>elements[id].classList.contains('hidden'),click:(id,i)=>i===undefined?elements[id].click():elements[id].children[i].click(),tick:()=>tick?.(),running:()=>!!tick,confirm:v=>{confirmExit=v}};
+}
+const storage=new Map([['quizworld-best-score-v1','40']]), game=boot(storage);
+const {elements,eval:run,hidden,click}=game;
+const data=run('QUIZ_DATA');assert.equal(Object.keys(data).length,7);
+assert.equal(elements.categories.children.length,7);assert.equal(elements['best-score'].textContent,40);
+const allNames=new Set();
+for(const [name,cat] of Object.entries(data)) {
+  assert.equal(cat.questions.length,21);
+  const levels={easy:0,medium:0,hard:0};
+  for(const [q,answers,correct,level] of cat.questions) {
+    assert(!allNames.has(q),q);allNames.add(q);
+    assert.equal(answers.length,4);assert.equal(new Set(answers).size,4);
+    assert(Number.isInteger(correct)&&correct>=0&&correct<4);assert(Object.hasOwn(levels,level));levels[level]++;
+  }
+  assert.deepEqual(levels,{easy:7,medium:7,hard:7});
+  for(const mode of ['mixed','easy','medium','hard']) {
+    const source=cat.questions;
+    const getRound=previous=>run(`makeRound(QUIZ_DATA[${JSON.stringify(name)}].questions,${JSON.stringify(mode)},${JSON.stringify(previous)})`);
+    const first=getRound([]), second=getRound(first.map(q=>q[0]));
+    for(const round of [first,second]) {
+      assert.equal(round.length,5);assert.equal(new Set(round.map(q=>q[0])).size,5);
+      const distribution={easy:0,medium:0,hard:0};
+      for(const row of round) {
+        const original=source.find(q=>q[0]===row[0]);assert(original);
+        assert.equal(row[1][row[2]],original[1][original[2]]);
+        assert.equal(new Set(row[1]).size,4);distribution[row[3]]++;
+      }
+      if(mode==='mixed')assert.deepEqual(distribution,{easy:2,medium:2,hard:1});
+      else assert.equal(distribution[mode],5);
+    }
+    const overlap=second.filter(q=>first.some(f=>f[0]===q[0])).length;
+    assert.equal(overlap,mode==='mixed'?0:3);
+  }
+}
+assert.equal(allNames.size,147);
 assert(!hidden('home')&&hidden('quiz')&&hidden('result'));
-Object.entries(data).forEach(([name,cat],i)=>{
- assert.equal(cat.questions.length,5);click('categories',i);assert(!hidden('quiz'));
- for(const [j,[question,answers,correct]] of cat.questions.entries()){
-  assert.equal(answers.length,4);assert(correct>=0&&correct<4);
-  assert.equal(elements.question.textContent,question);
-  assert.equal(elements.progress.textContent,`${j+1} / 5`);
-  assert.equal(elements.timer.textContent,15);assert(hidden('next-btn'));assert(!elements.timer.classList.contains('urgent'));
-  assert.equal(elements['current-score'].textContent,j*10);
-  click('answers',correct);assert.equal(elements['current-score'].textContent,(j+1)*10);
-  assert(elements.answers.children.every(b=>b.disabled));
-  assert(elements.answers.children[correct].classList.contains('correct'));
-  assert(!hidden('next-btn'));click('next-btn');
- }
- assert(!hidden('result'));assert.equal(elements['final-score'].textContent,50);assert.equal(elements['best-score'].textContent,50);
- click('home-btn');assert(!hidden('home'));
-});
-assert.equal(localStorage.get('quizworld-best-score-v1'),'50');
-click('categories',0);click('answers',0);assert(elements.answers.children[0].classList.contains('wrong'));click('next-btn');
-for(let i=0;i<10;i++)tick();assert(elements.timer.classList.contains('urgent'));
-for(let i=0;i<5;i++)tick();
-assert.equal(elements.timer.textContent,0);assert(elements.feedback.textContent.includes('Süre doldu'));assert(elements.answers.children.every(b=>b.disabled));click('next-btn');
-for(let i=0;i<3;i++){click('answers',data['Genel Kültür'].questions[i+2][2]);click('next-btn');}
-assert.equal(elements['final-score'].textContent,30);click('again-btn');assert.equal(elements.progress.textContent,'1 / 5');
-assert.equal(vm.runInContext('score',context),0);
-confirmExit=false;click('exit-quiz');assert(!hidden('quiz'));assert(tick);
-confirmExit=true;click('brand-home');assert(!hidden('home'));assert.equal(tick,null);
-click('quick-play');assert(!hidden('quiz'));assert(Object.keys(data).includes(elements['category-label'].textContent));assert.equal(elements['current-score'].textContent,0);
-click('exit-quiz');assert(!hidden('home'));assert.equal(tick,null);
-console.log('PASS: all script/CSS paths; 7 categories, 35 questions; full quizzes; scoring; record storage; wrong answer; timer expiry; replay; home navigation; live score; random category; exit confirmation and timer shutdown.');
+function playCorrect(i,mode) {
+  elements.difficulty.value=mode;click('categories',i);assert(!hidden('quiz'));
+  const round=run('questions');
+  for(const [j,[question,answers,correct,level]] of round.entries()) {
+    assert.equal(elements.question.textContent,question);
+    assert.equal(elements.progress.textContent,`${j+1} / 5`);
+    assert.equal(elements.timer.textContent,15);assert(hidden('next-btn'));assert(!elements.timer.classList.contains('urgent'));
+    assert.equal(elements['current-score'].textContent,j*10);
+    assert.equal(elements['question-level'].textContent,run('LEVELS')[level]);
+    click('next-btn');assert.equal(run('index'),j);
+    click('answers',correct);assert.equal(elements['current-score'].textContent,(j+1)*10);
+    assert.equal(elements['current-streak'].textContent,j+1);
+    assert(elements.answers.children.every(b=>b.disabled));assert(elements.answers.children[correct].classList.contains('correct'));
+    assert(!hidden('next-btn'));click('next-btn');
+  }
+  assert(!hidden('result'));assert.equal(elements['final-score'].textContent,50);assert.equal(elements['best-score'].textContent,50);
+  assert.equal(elements['result-correct'].textContent,5);assert.equal(elements['result-wrong'].textContent,0);assert.equal(elements['result-timeout'].textContent,0);
+  assert.equal(elements['result-xp'].textContent,'+50 XP');
+  click('home-btn');assert(!hidden('home'));
+}
+Object.keys(data).forEach((_,i)=>playCorrect(i,['mixed','easy','medium','hard'][i%4]));
+assert.equal(elements['player-level'].textContent,4);
+assert.equal(elements['total-rounds'].textContent,7);assert.equal(elements['total-accuracy'].textContent,'100%');assert.equal(elements['total-streak'].textContent,5);
+let stored=JSON.parse(storage.get('quizworld-profile-v1'));assert.equal(stored.xp,350);assert.equal(stored.correct,35);assert.equal(Object.keys(stored.categories).length,7);
+elements.difficulty.value='hard';click('categories',0);let q=run('questions[0]');click('answers',(q[2]+1)%4);assert(elements.answers.children[(q[2]+1)%4].classList.contains('wrong'));click('next-btn');
+for(let i=0;i<10;i++)game.tick();assert(elements.timer.classList.contains('urgent'));
+for(let i=0;i<5;i++)game.tick();assert.equal(elements.timer.textContent,0);assert(elements.feedback.textContent.includes('Süre doldu'));click('next-btn');
+for(let i=0;i<3;i++){click('answers',run('questions[index][2]'));click('next-btn');}
+assert.equal(elements['final-score'].textContent,30);assert.equal(elements['result-correct'].textContent,3);assert.equal(elements['result-wrong'].textContent,1);assert.equal(elements['result-timeout'].textContent,1);
+stored=JSON.parse(storage.get('quizworld-profile-v1'));assert.equal(stored.xp,380);assert.equal(stored.rounds,8);assert.equal(stored.answered,40);assert.equal(stored.correct,38);
+click('next-btn');assert.equal(JSON.parse(storage.get('quizworld-profile-v1')).rounds,8);
+click('again-btn');assert.equal(elements.progress.textContent,'1 / 5');assert.equal(run('score'),0);assert.equal(run('difficulty'),'hard');
+game.confirm(false);click('exit-quiz');assert(!hidden('quiz'));assert(game.running());
+game.confirm(true);click('brand-home');assert(!hidden('home'));assert(!game.running());
+assert.equal(JSON.parse(storage.get('quizworld-profile-v1')).rounds,8);
+elements.difficulty.value='medium';click('quick-play');assert(!hidden('quiz'));assert(Object.keys(data).includes(run('category')));assert.equal(run('difficulty'),'medium');click('exit-quiz');
+const reload=boot(storage);assert.equal(reload.elements['best-score'].textContent,50);assert.equal(reload.elements['total-rounds'].textContent,8);assert.equal(reload.elements['player-level'].textContent,4);assert.equal(reload.elements['player-xp'].textContent,'80 / 100 XP');assert.equal(reload.elements['total-accuracy'].textContent,'95%');
+const corrupt=boot(new Map([['quizworld-profile-v1','not json']]));assert.equal(corrupt.elements['player-level'].textContent,1);
+const blocked=boot(new Map(),true);blocked.click('quick-play');for(let i=0;i<5;i++){blocked.click('answers',blocked.eval('questions[index][2]'));blocked.click('next-btn');}assert(blocked.elements['storage-note'].textContent.includes('kaydedemedi'));
+console.log('PASS: 147 unique questions; seven categories × three levels; randomized questions/choices and correct answer mapping; no repeats in rounds; optimal repeat avoidance; 7 complete quizzes; wrong answer and timeout; streak, XP, level and accuracy; backward record compatibility; exit and replay; persistence, corrupted and blocked storage.');
