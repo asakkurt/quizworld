@@ -295,3 +295,21 @@ button:focus-visible,select:focus-visible { outline:3px solid #5145bd; outline-o
   *,*::before,*::after { animation:none !important; transition:none !important; }
   .hero-action::after { display:none; }
 }
+
+/* v0.7 — question feedback. */
+.report-question { display:block; margin:14px auto 0; min-height:44px; padding:8px 12px; border:0; border-radius:10px; background:transparent; color:var(--muted); font-size:.84rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.report-question:hover:not(:disabled) { color:var(--purple); background:#dedff7; }
+.report-question:disabled { text-decoration:none; color:#116747; cursor:default; }
+.report-dialog { width:min(440px,calc(100% - 28px)); max-height:calc(100% - 28px); overflow:auto; border:1px solid var(--line); border-radius:22px; background:var(--paper); color:var(--ink); padding:22px; box-shadow:0 18px 60px #222d5870; }
+.report-dialog::backdrop { background:#222d5880; }
+.report-dialog form { display:grid; gap:12px; }
+.report-dialog h2 { margin:0; font-size:1.35rem; }
+.report-preview { font-weight:700; margin:0; line-height:1.4; overflow-wrap:anywhere; }
+.report-dialog label { font-size:.85rem; font-weight:750; }
+.report-dialog select,.report-dialog textarea { width:100%; min-height:44px; border:1px solid #aebbd0; border-radius:10px; padding:10px; background:#e9eef5; font:inherit; color:var(--ink); }
+.report-dialog textarea { resize:vertical; }
+.report-hint,#report-status { font-size:.8rem; color:var(--muted); margin:0; line-height:1.5; }
+#report-status { font-weight:700; }
+#report-status:empty { display:none; }
+.report-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.report-dialog button:disabled { opacity:.65; cursor:default; }

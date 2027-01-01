@@ -39,3 +39,13 @@ Yeni sorular özgün biçimde hazırlandı; sözdizimi, benzersizlik, seçenek v
 - FIBA 2024 kural kitabı: https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10a.pdf
 - IOC: https://www.olympics.com/ioc/faq/history-and-origin-of-the-games/when-were-the-first-olympic-winter-games-held
 - 2027 badminton puanlama değişikliği (Deutscher Badminton-Verband): https://www.badminton.de/news/badminton/neue-zaehlweise-kommt-ab-2027-wird-international-bis-15-gespielt/
+
+## Soru bildirimi (v0.7 hazırlık)
+- Her sorunun altında bildirim formu; soru metni sabit olarak alınır, seçenek sıralaması değişse de doğru kayıt bulunur. Yarışma süresi durdurulmaz.
+- Gerçek sunucu onayı gelmeden başarılı kaydedildi denmez. Bağlantı yoksa gönderim kapalıdır.
+- `supabase/001_question_reports.sql`: yeni projede tablo ve sınırlı RPC oluşturur. RLS ve erişim izinleriyle ziyaretçiler kayıtları okuyamaz veya düzenleyemez.
+- Soru kataloğunu mevcut kaynaktan yüklemek için `node scripts/seed-report-questions.cjs` (veya tek bir kategori adı argümanı) ile SQL üretip yönetici olarak çalıştır.
+- `js/report-config.js` yalnızca proje URL'si ve publishable key içerir; gizli anahtar veya service_role kesinlikle eklenmez.
+- Raporlar Supabase Table Editor'da `question_reports` tablosunda; soru ve şıklar `quiz_questions` tablosunda izlenebilir. Durumlar: new, reviewing, resolved, dismissed.
+- Otomatik kontroller: `node tests/reports.test.cjs` ve mevcut oyun testleri.
+- Anonim bildirimlerin işlem hacmi veritabanında sınırlanır (100/saat, 500/gün, soru başına 20/gün). Bu bot koruması değildir; geniş kitleye açılmadan CAPTCHA/ek hız sınırlama planlanmalı. Kullanıcı adı, e-posta veya cihaz kimliği istenmez. Açıklamalarda kişisel bilgi yazılmaması hatırlatılır. Erişim, gerçek veritabanında anonim ve yönetici rolleriyle doğrulanmadan yayınlanmamalıdır.
