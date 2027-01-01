@@ -1,6 +1,6 @@
 # QuizWorld
 
-Türkçe bilgi yarışması platformu — v0.5.
+Türkçe bilgi yarışması platformu — v0.6.
 
 ## Çalıştırma
 `index.html` dosyasını tarayıcıda açabilir veya GitHub Pages üzerinden oynayabilirsin. Kurulum gerekmez.
@@ -13,6 +13,11 @@ Türkçe bilgi yarışması platformu — v0.5.
 - `js/engine.js`: Soru seçimi, karıştırma ve profil kuralları
 - `js/app.js`: Ekranlar, etkileşim ve yerel kayıt
 - `tests/quizworld.test.cjs`: Otomatik oyun ve veri testleri (`node tests/quizworld.test.cjs`)
+
+## Görünüm (v0.6)
+- Yumuşak mavi-gri pastel zemin, renkli kartlar ve koyu indigo giriş alanı.
+- Açılış, buton, cevap ve sonuç animasyonları; hareket azaltma tercihine uyum.
+- Kurallar, soru bankası ve yerel kayıt anahtarları değişmedi.
 
 ## Oyun kuralları
 - 7 kategori, tam 1.000 soru. Altı kategoride 143, Sinema & Dizi kategorisinde 142 soru. Toplam 335 kolay, 336 orta, 329 zor.
