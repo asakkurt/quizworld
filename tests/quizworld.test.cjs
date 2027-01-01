@@ -17,7 +17,7 @@ function boot(storage = new Map(), unavailable = false) {
     localStorage:{getItem:k=>{if(unavailable)throw Error('disabled');return storage.get(k)},setItem:(k,v)=>{if(unavailable)throw Error('disabled');storage.set(k,v)}},
     setInterval:fn=>{tick=fn;return 1},clearInterval:()=>{tick=null}
   });
-  for(const path of ['js/questions.js','js/engine.js','js/app.js']) vm.runInContext(fs.readFileSync(root+'/'+path,'utf8'),context);
+  for(const [,path] of html.matchAll(/<script src="([^"?]+\.js)(?:\?[^"]*)?"/g)) vm.runInContext(fs.readFileSync(root+'/'+path,'utf8'),context);
   return {elements,context,storage,eval:code=>vm.runInContext(code,context),hidden:id=>elements[id].classList.contains('hidden'),click:(id,i)=>i===undefined?elements[id].click():elements[id].children[i].click(),tick:()=>tick?.(),running:()=>!!tick,confirm:v=>{confirmExit=v}};
 }
 const storage=new Map([['quizworld-best-score-v1','40']]), game=boot(storage);
@@ -26,14 +26,14 @@ const data=run('QUIZ_DATA');assert.equal(Object.keys(data).length,7);
 assert.equal(elements.categories.children.length,7);assert.equal(elements['best-score'].textContent,40);
 const allNames=new Set();
 for(const [name,cat] of Object.entries(data)) {
-  assert.equal(cat.questions.length,21);
+  assert.equal(cat.questions.length,name==="Sinema & Dizi"?142:143);
   const levels={easy:0,medium:0,hard:0};
   for(const [q,answers,correct,level] of cat.questions) {
     assert(!allNames.has(q),q);allNames.add(q);
     assert.equal(answers.length,4);assert.equal(new Set(answers).size,4);
     assert(Number.isInteger(correct)&&correct>=0&&correct<4);assert(Object.hasOwn(levels,level));levels[level]++;
   }
-  assert.deepEqual(levels,{easy:7,medium:7,hard:7});
+  assert.deepEqual(levels,{easy:name==="Sinema & Dizi"?47:48,medium:48,hard:47});
   for(const mode of ['mixed','easy','medium','hard']) {
     const source=cat.questions;
     const getRound=previous=>run(`makeRound(QUIZ_DATA[${JSON.stringify(name)}].questions,${JSON.stringify(mode)},${JSON.stringify(previous)})`);
@@ -50,10 +50,10 @@ for(const [name,cat] of Object.entries(data)) {
       else assert.equal(distribution[mode],5);
     }
     const overlap=second.filter(q=>first.some(f=>f[0]===q[0])).length;
-    assert.equal(overlap,mode==='mixed'?0:3);
+    assert.equal(overlap,0);
   }
 }
-assert.equal(allNames.size,147);
+assert.equal(allNames.size,1000);
 assert(!hidden('home')&&hidden('quiz')&&hidden('result'));
 function playCorrect(i,mode) {
   elements.difficulty.value=mode;click('categories',i);assert(!hidden('quiz'));
@@ -94,4 +94,88 @@ elements.difficulty.value='medium';click('quick-play');assert(!hidden('quiz'));a
 const reload=boot(storage);assert.equal(reload.elements['best-score'].textContent,50);assert.equal(reload.elements['total-rounds'].textContent,8);assert.equal(reload.elements['player-level'].textContent,4);assert.equal(reload.elements['player-xp'].textContent,'80 / 100 XP');assert.equal(reload.elements['total-accuracy'].textContent,'95%');
 const corrupt=boot(new Map([['quizworld-profile-v1','not json']]));assert.equal(corrupt.elements['player-level'].textContent,1);
 const blocked=boot(new Map(),true);blocked.click('quick-play');for(let i=0;i<5;i++){blocked.click('answers',blocked.eval('questions[index][2]'));blocked.click('next-btn');}assert(blocked.elements['storage-note'].textContent.includes('kaydedemedi'));
-console.log('PASS: 147 unique questions; seven categories × three levels; randomized questions/choices and correct answer mapping; no repeats in rounds; optimal repeat avoidance; 7 complete quizzes; wrong answer and timeout; streak, XP, level and accuracy; backward record compatibility; exit and replay; persistence, corrupted and blocked storage.');
+console.log('PASS: 1000 unique questions; seven categories × three levels; randomized questions/choices and correct answer mapping; no repeats in rounds; no repeated questions between consecutive classic rounds; 7 complete quizzes; wrong answer and timeout; streak, XP, level and accuracy; backward record compatibility; exit and replay; persistence, corrupted and blocked storage.');
+
+// v0.4: deterministic daily questions, seven-category marathon and compatible persistent profiles.
+const dailyA=JSON.stringify(run('makeDailyRound("2027-01-01")'));
+const dailyB=JSON.stringify(reload.eval('makeDailyRound("2027-01-01")'));
+assert.equal(dailyA,dailyB);
+assert.notEqual(dailyA,JSON.stringify(run('makeDailyRound("2027-01-02")')));
+assert.equal(run('dateKey(new Date("2027-01-01T20:59:59Z"))'),'2027-01-01');
+assert.equal(run('dateKey(new Date("2027-01-01T21:00:00Z"))'),'2027-01-02');
+assert.equal(run('dailyStreak({"2026-12-31":{},"2027-01-01":{}},"2027-01-02")'),2);
+assert.equal(run('dailyStreak({"2026-12-31":{},"2027-01-01":{}},"2027-01-03")'),0);
+for(let n=0;n<40;n++) {
+ const rows=run('makeMultiRound()');
+ assert.equal(rows.length,10);assert.equal(new Set(rows.map(q=>q[0])).size,10);
+ assert.equal(new Set(rows.map(q=>q[4])).size,7);
+ const counts={easy:0,medium:0,hard:0};
+ for(const row of rows) {
+   const original=data[row[4]].questions.find(q=>q[0]===row[0]);
+   assert.equal(original[1][original[2]],row[1][row[2]]);
+   counts[row[3]]++;
+ }
+ assert.deepEqual(counts,{easy:4,medium:4,hard:2});
+}
+const oldProfile=JSON.stringify({rounds:2,answered:10,correct:8,xp:80,bestStreak:4,categories:{"Bilim":{rounds:2,answered:10,correct:8}}});
+const legacyStore=new Map([['quizworld-profile-v1',oldProfile],['quizworld-best-score-v1','40']]);
+const multi=boot(legacyStore), m=multi.elements;
+assert.equal(multi.eval('profile.modes.classic.rounds'),2);assert.equal(m['best-score'].textContent,40);
+function completeMulti(game){
+ for(let i=0;i<10;i++){
+  assert.equal(game.elements.progress.textContent,`${i+1} / 10`);
+  game.click('answers',game.eval('questions[index][2]'));
+  game.click('next-btn');
+ }
+ assert(!game.hidden('result'));
+}
+multi.click('marathon-btn');assert.equal(multi.eval('mode'),'marathon');completeMulti(multi);
+assert.equal(m['final-score'].textContent,100);assert.equal(m['best-score'].textContent,40);
+assert.equal(m['marathon-record'].textContent,'Rekor: 100 puan');
+assert.equal(m['result-xp'].textContent,'+100 XP');
+assert.equal(multi.eval('profile.xp'),180);
+assert.equal(multi.eval('profile.modes.marathon.rounds'),1);
+assert.equal(multi.eval('profile.answered'),20);
+assert.equal(multi.eval('Object.values(profile.categories).reduce((n,c)=>n+c.answered,0)'),20);
+multi.click('again-btn');assert.equal(multi.eval('mode'),'marathon');multi.click('exit-quiz');assert.equal(multi.eval('profile.xp'),180);
+multi.click('daily-btn');assert.equal(multi.eval('mode'),'daily');completeMulti(multi);
+assert.equal(m['result-xp'].textContent,'+120 XP');assert.equal(multi.eval('profile.xp'),300);
+assert.equal(multi.eval('profile.modes.daily.rounds'),1);
+assert(multi.hidden('again-btn'));
+multi.click('home-btn');assert(m['daily-status'].textContent.includes('100 / 100'));assert(m['daily-streak'].textContent.includes('1 gün'));
+multi.click('daily-btn');assert(!multi.hidden('result'));assert.equal(m['result-heading'].textContent,'Bugünkü yarışman');
+assert.equal(multi.eval('profile.xp'),300);
+const multiReload=boot(legacyStore);
+assert.equal(multiReload.elements['marathon-record'].textContent,'Rekor: 100 puan');
+assert.equal(multiReload.elements['best-score'].textContent,40);
+multiReload.click('daily-btn');assert.equal(multiReload.eval('profile.modes.daily.rounds'),1);assert.equal(multiReload.eval('profile.xp'),300);
+multiReload.click('home-btn');multiReload.elements.difficulty.value='easy';multiReload.click('categories',0);assert.equal(multiReload.eval('mode'),'classic');assert.equal(multiReload.eval('questions.length'),5);
+console.log('PASS v0.4: deterministic daily set and Istanbul midnight; 40 marathon samples cover 7 categories without duplicates; classic migration and separate records; 10-question rounds; daily +20 XP exactly once; archived daily result; streak and persistence.');
+
+const normalized = s => s.normalize('NFKC').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu,'');
+const normalizedQuestions = new Set();
+for (const [name,category] of Object.entries(data)) {
+  for (const [q,options,correct,level] of category.questions) {
+    assert(!normalizedQuestions.has(normalized(q)),q);
+    normalizedQuestions.add(normalized(q));
+    assert(q.trim().endsWith('?') || q.includes('?'),q);
+    assert(options.every(x=>typeof x==='string' && x.trim().length));
+    assert.equal(new Set(options.map(normalized)).size,4,q);
+    assert(options[correct],q);
+  }
+  for(const mode of ['mixed','easy','medium','hard']) {
+    let last=[];
+    for(let i=0;i<20;i++) {
+      const current=run(`makeRound(QUIZ_DATA[${JSON.stringify(name)}].questions,${JSON.stringify(mode)},${JSON.stringify(last)})`);
+      assert.equal(current.length,5);
+      assert(current.every(q=>!last.includes(q[0])));
+      for(const row of current) {
+        const original=category.questions.find(q=>q[0]===row[0]);
+        assert.equal(original[1][original[2]],row[1][row[2]]);
+      }
+      last=current.map(q=>q[0]);
+    }
+  }
+}
+assert.equal(normalizedQuestions.size,1000);
+console.log('PASS v0.5: 1,000 normalized unique questions; four distinct choices and valid answer index; 560 sampled classic rounds across all modes, no adjacent-round overlaps.');
