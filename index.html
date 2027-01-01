@@ -3,48 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#6558e8">
+  <meta name="theme-color" content="#f5f4fb">
   <title>QuizWorld – Bilgi Yarışması</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="QuizWorld ana sayfa"><span class="brand-mark">Q</span> QuizWorld</a>
-      <div class="best">🏆 Rekor: <strong id="best-score">0</strong></div>
+      <button id="brand-home" class="brand" type="button" aria-label="QuizWorld ana sayfa"><span class="brand-mark" aria-hidden="true">Q<span>.</span></span><span>Quiz<span class="brand-accent">World</span></span></button>
+      <div class="best"><span class="best-icon" aria-hidden="true">🏆</span><div><span class="best-label">Kişisel rekor</span><strong id="best-score">0</strong><span class="best-unit"> puan</span></div></div>
     </header>
 
-    <section id="home" class="panel hero">
-      <div class="eyebrow">BİLGİNİ TEST ET · EĞLENEREK ÖĞREN</div>
-      <h1>Bilgini konuştur,<br><span>zirveye ulaş!</span></h1>
-      <p class="intro">Sevdiğin kategoriyi seç ve QuizWorld macerasına başla.</p>
+    <section id="home">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1>Bilginle<br> <span>fark yarat!</span></h1>
+          <p>En sevdiğin konularda kendini sına. Her doğru cevap seni yeni bir rekora yaklaştırsın.</p>
+          <button id="quick-play" class="hero-action" type="button"><span aria-hidden="true">▶</span> Rastgele oyna <span class="action-arrow" aria-hidden="true">→</span></button>
+          <div class="hero-rules"><span>⏱ 15 sn / soru</span><span>✦ +10 puan / doğru</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orb orb-one"></div><div class="orb orb-two"></div>
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <span class="art-spark art-spark-one">✦</span><span class="art-spark art-spark-two">✧</span>
+          <div class="art-card art-card-back"><span>✦</span></div>
+          <div class="art-card art-card-front"><span class="art-question">?</span><div class="art-lines"><i></i><i></i><i></i></div></div>
+          <div class="art-points">⚡ +10</div>
+          <div class="art-check">✓</div>
+        </div>
+      </div>
+      <div class="section-heading"><div><h2>Kategoriler</h2><p>Oynamak istediğin konuyu seç.</p></div><span id="category-count" class="category-count">7 kategori</span></div>
       <div id="categories" class="categories"></div>
-      <p class="small-note">Her soruda 15 saniyen var. Her doğru cevap 10 puan kazandırır.</p>
     </section>
 
     <section id="quiz" class="panel quiz hidden">
-      <div class="quiz-meta">
-        <span id="category-label">Genel Kültür</span>
-        <span id="progress">1 / 5</span>
-      </div>
+      <div class="quiz-top"><button id="exit-quiz" class="back-button" type="button">← Yarışmadan çık</button><div class="live-points">✦ <strong id="current-score">0</strong> puan</div></div>
+      <div class="quiz-meta"><span id="category-label">Genel Kültür</span><span id="progress">1 / 5</span></div>
       <div class="progress-track"><div id="progress-bar"></div></div>
-      <div class="timer-row"><span>⏱️ Kalan süre</span><strong id="timer">15</strong></div>
+      <div class="timer-row"><span>Kalan süre</span><strong id="timer">15</strong></div>
       <h2 id="question">Soru burada görünecek.</h2>
       <div id="answers" class="answers"></div>
       <p id="feedback" class="feedback" aria-live="polite"></p>
-      <button id="next-btn" class="primary hidden">Sonraki soru →</button>
+      <button id="next-btn" class="primary hidden" type="button">Sonraki soru →</button>
     </section>
 
     <section id="result" class="panel result hidden">
-      <div class="result-icon">🎉</div>
-      <div class="eyebrow">YARIŞMA TAMAMLANDI</div>
-      <h2>Harika iş çıkardın!</h2>
-      <p class="score-line"><strong id="final-score">0</strong> puan</p>
+      <div class="result-icon" aria-hidden="true">🏆</div>
+      <h2 id="result-heading">Yarışma tamamlandı!</h2>
+      <p class="score-line"><strong id="final-score">0</strong><span>toplam puan</span></p>
       <p id="result-detail" class="intro"></p>
-      <button id="again-btn" class="primary">Tekrar oyna</button>
-      <button id="home-btn" class="secondary">Ana sayfaya dön</button>
+      <div class="result-actions"><button id="again-btn" class="primary" type="button">Tekrar oyna ↻</button><button id="home-btn" class="secondary" type="button">Ana sayfaya dön</button></div>
     </section>
-    <footer>QuizWorld · Bilgi eğlenceye dönüşür ✨</footer>
+    <footer>QuizWorld</footer>
   </main>
   <script src="js/questions.js"></script>
   <script src="js/app.js"></script>
