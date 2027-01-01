@@ -5,7 +5,7 @@ function reportEndpoint(config) {
     if (url.protocol !== "https:" || !/^[a-z0-9]+\.supabase\.co$/.test(url.hostname) ||
         url.port || url.username || url.password || url.pathname !== "/" || url.search || url.hash ||
         !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(config.publishableKey)) return null;
-    return url.origin + "/rest/v1/rpc/submit_question_report";
+    return url.origin + "/functions/v1/question-report";
   } catch { return null; }
 }
 async function submitQuestionReport(config, payload, fetcher = fetch) {

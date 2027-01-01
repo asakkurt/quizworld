@@ -20,9 +20,11 @@ create index question_reports_question_created_idx on public.question_reports(qu
 alter table public.quiz_questions enable row level security;
 alter table public.question_reports enable row level security;
 revoke all on table public.quiz_questions,public.question_reports from public,anon,authenticated;
--- No direct public table access. The RPC validates inputs and exposes only a status.
+-- No direct public table access. Only the server-side function can call this RPC.
+grant select on public.quiz_questions to service_role;
+grant select,insert on public.question_reports to service_role;
 create function public.submit_question_report(p_question text,p_reason text,p_note text,p_request_id uuid)
-returns text language plpgsql security definer set search_path = '' as $$
+returns text language plpgsql security invoker set search_path = '' as $$
 begin
   if p_request_id is null or p_question is null or char_length(p_question) not between 1 and 600
      or p_reason is null or p_reason not in ('wrong_answer','options','unclear','typo','other')
@@ -48,5 +50,5 @@ begin
   return 'accepted';
 end; $$;
 revoke all on function public.submit_question_report(text,text,text,uuid) from public,anon,authenticated;
-grant execute on function public.submit_question_report(text,text,text,uuid) to anon,authenticated;
+grant execute on function public.submit_question_report(text,text,text,uuid) to service_role;
 commit;
