@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#dce5ee">
   <title>QuizWorld – Bilgi Yarışması</title>
-  <link rel="stylesheet" href="css/style.css?v=06">
+  <link rel="stylesheet" href="css/style.css?v=07">
 </head>
 <body>
   <main class="app">
@@ -55,6 +55,7 @@
       <div class="timer-row"><span id="question-level" class="question-level">Kolay</span><span>Kalan süre</span><strong id="timer">15</strong></div>
       <h2 id="question">Soru burada görünecek.</h2>
       <div id="answers" class="answers"></div>
+      <button id="report-question" class="report-question" type="button">⚑ Hatalı soru bildir</button>
       <p id="feedback" class="feedback" aria-live="polite"></p>
       <button id="next-btn" class="primary hidden" type="button">Sonraki soru →</button>
     </section>
@@ -69,6 +70,29 @@
       <p id="storage-note" class="storage-note" aria-live="polite"></p>
       <div class="result-actions"><button id="again-btn" class="primary" type="button">Tekrar oyna ↻</button><button id="home-btn" class="secondary" type="button">Ana sayfaya dön</button></div>
     </section>
+    <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-title">
+      <form id="report-form">
+        <h2 id="report-title">Hatalı soru bildir</h2>
+        <p id="report-preview" class="report-preview"></p>
+        <label for="report-reason">Sorun nedir?</label>
+        <select id="report-reason" required>
+          <option value="">Bir neden seç</option>
+          <option value="wrong_answer">Doğru cevap hatalı</option>
+          <option value="options">Cevap seçenekleri hatalı</option>
+          <option value="unclear">Soru anlaşılır değil</option>
+          <option value="typo">Yazım hatası var</option>
+          <option value="other">Diğer</option>
+        </select>
+        <label for="report-note">Açıklama (isteğe bağlı)</label>
+        <textarea id="report-note" rows="3" maxlength="400" placeholder="Sorunu kısaca anlat. Kişisel bilgi yazma."></textarea>
+        <p class="report-hint">Soru ve bildirimin inceleme için kaydedilir. Yarışma süresi işlemeye devam eder.</p>
+        <p id="report-status" role="status" aria-live="polite"></p>
+        <div class="report-actions">
+          <button id="report-close" class="secondary" type="button">Kapat</button>
+          <button id="report-submit" class="primary" type="submit">Gönder</button>
+        </div>
+      </form>
+    </dialog>
     <footer>QuizWorld</footer>
   </main>
   <script src="js/questions.js?v=05"></script>
@@ -80,6 +104,8 @@
   <script src="js/questions/spor.js?v=05"></script>
   <script src="js/questions/sinema.js?v=05"></script>
   <script src="js/engine.js?v=05"></script>
-  <script src="js/app.js?v=05"></script>
+  <script src="js/report-config.js?v=07"></script>
+  <script src="js/reports.js?v=07"></script>
+  <script src="js/app.js?v=07"></script>
 </body>
 </html>

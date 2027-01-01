@@ -100,6 +100,7 @@ function renderQuestion() {
   const [q, answers, , level, questionCategory] = questions[index];
   $("category-label").textContent = mode==="classic" ? `${category} · ${LEVELS[difficulty]}` : `${MODE_NAMES[mode]} · ${questionCategory}`;
   $("question").textContent = q;
+  setReportQuestion(q);
   $("question-level").textContent = LEVELS[level];
   const wrap = $("answers");
   wrap.innerHTML = "";
