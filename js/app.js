@@ -4,8 +4,9 @@ const BEST_KEY = "quizworld-best-score-v1", PROFILE_KEY = "quizworld-profile-v1"
 function readStorage(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function saveStorage(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }
 let profile = parseProfile(readStorage(PROFILE_KEY));
-let best = safeCount(Number(readStorage(BEST_KEY) || 0));
-let category = "", difficulty = "mixed", questions = [], index = 0, score = 0, correctCount = 0, timeoutCount = 0;
+let best = Math.max(safeCount(Number(readStorage(BEST_KEY) || 0)),profile.modes.classic.best);
+profile.modes.classic.best=best;
+let category = "", difficulty = "mixed", mode = "classic", roundDay = "", questions = [], responses = [], index = 0, score = 0, correctCount = 0, timeoutCount = 0;
 let streak = 0, bestStreak = 0, timerId = null, seconds = 15, locked = true, roundRecorded = false;
 const recent = new Map();
 
@@ -22,6 +23,11 @@ function renderProfile() {
   $("total-rounds").textContent = profile.rounds;
   $("total-accuracy").textContent = profile.answered ? `${Math.round(profile.correct / profile.answered * 100)}%` : "—";
   $("total-streak").textContent = profile.bestStreak;
+  const today = dateKey(), daily = profile.dailyResults[today];
+  $("marathon-record").textContent = `Rekor: ${profile.modes.marathon.best} puan`;
+  $("daily-status").textContent = daily ? `Bugün: ${daily.score} / 100 puan` : "Bugün hazır";
+  $("daily-streak").textContent = `🔥 ${dailyStreak(profile.dailyResults,today)} gün seri`;
+  $("daily-btn").textContent = daily ? "Sonucu gör →" : "Başla →";
 }
 function renderCategories() {
   const wrap = $("categories");
@@ -36,14 +42,47 @@ function renderCategories() {
   });
 }
 function startQuiz(name, selected = "mixed") {
+  mode = "classic"; roundDay = "";
   difficulty = Object.hasOwn(LEVELS, selected) ? selected : "mixed";
   category = name;
   const recentKey = `${category}|${difficulty}`;
-  questions = makeRound(QUIZ_DATA[name].questions, difficulty, recent.get(recentKey) || []);
+  questions = makeRound(QUIZ_DATA[name].questions, difficulty, recent.get(recentKey) || []).map(q=>[...q,name]);
   recent.set(recentKey, questions.map(q => q[0]));
+  beginRound();
+}
+function startMarathon() {
+  mode = "marathon"; difficulty="mixed"; category=""; roundDay="";
+  questions = makeMultiRound(Math.random, recent.get("marathon") || []);
+  recent.set("marathon", questions.map(q=>q[0]));
+  beginRound();
+}
+function refreshSavedProfile() {
+  const raw = readStorage(PROFILE_KEY);
+  if (raw !== null && raw !== undefined) {
+    try { JSON.parse(raw); profile = parseProfile(raw); } catch { /* retain current progress */ }
+  }
+  best = Math.max(best,safeCount(Number(readStorage(BEST_KEY)||0)),profile.modes.classic.best);
+  profile.modes.classic.best=best;
+}
+function startDaily() {
+  refreshSavedProfile();
+  mode="daily"; difficulty="mixed"; category=""; roundDay=dateKey();
+  const saved=profile.dailyResults[roundDay];
+  if (saved) {
+    questions=makeDailyRound(roundDay);
+    score=saved.score; correctCount=saved.correct; timeoutCount=saved.timeout;
+    renderProfile();
+    renderResult("Bugünkü yarışman", score+DAILY_BONUS, "", "", true);
+    return;
+  }
+  questions=makeDailyRound(roundDay);
+  beginRound();
+}
+function beginRound() {
   index = score = correctCount = timeoutCount = streak = bestStreak = 0;
+  responses = [];
   roundRecorded = false;
-  $("category-label").textContent = `${name} · ${LEVELS[difficulty]}`;
+
   $("current-score").textContent = 0;
   $("current-streak").textContent = 0;
   show(quiz);
@@ -58,7 +97,8 @@ function renderQuestion() {
   $("next-btn").classList.add("hidden");
   $("progress").textContent = `${index+1} / ${questions.length}`;
   $("progress-bar").style.width = `${index/questions.length*100}%`;
-  const [q, answers, , level] = questions[index];
+  const [q, answers, , level, questionCategory] = questions[index];
+  $("category-label").textContent = mode==="classic" ? `${category} · ${LEVELS[difficulty]}` : `${MODE_NAMES[mode]} · ${questionCategory}`;
   $("question").textContent = q;
   $("question-level").textContent = LEVELS[level];
   const wrap = $("answers");
@@ -82,6 +122,7 @@ function chooseAnswer(choice) {
   if (locked || quiz.classList.contains("hidden")) return;
   locked = true; clearInterval(timerId);
   const correct = questions[index][2], buttons = [...$("answers").children];
+  responses.push({category:questions[index][4],correct:choice===correct});
   buttons.forEach((b,i) => { b.disabled = true; if (i===correct) b.classList.add("correct"); else if (i===choice) b.classList.add("wrong"); });
   if (choice === correct) {
     score += 10; correctCount++; streak++; bestStreak = Math.max(bestStreak, streak);
@@ -107,28 +148,48 @@ function finishQuiz() {
   if (roundRecorded) return;
   roundRecorded = true;
   clearInterval(timerId);
+  refreshSavedProfile();
+  if (mode==="daily" && profile.dailyResults[roundDay]) {
+    const saved=profile.dailyResults[roundDay];
+    score=saved.score;correctCount=saved.correct;timeoutCount=saved.timeout;
+    renderProfile();
+    renderResult("Bugünkü yarışman",score+DAILY_BONUS,"","",true);
+    return;
+  }
   const oldLevel = Math.floor(profile.xp / XP_PER_LEVEL) + 1;
-  best = Math.max(best, score);
-  const bestSaved = saveStorage(BEST_KEY, String(best));
-  profile = recordRound(profile, category, correctCount, questions.length, bestStreak);
-  const profileSaved = saveStorage(PROFILE_KEY, JSON.stringify(profile));
+  let bestSaved=true;
+  if (mode==="classic") {
+    best = Math.max(best,score);
+    bestSaved=saveStorage(BEST_KEY,String(best));
+  }
+  const bonus=mode==="daily" ? DAILY_BONUS : 0;
+  profile=recordRound(profile,mode,responses,bestStreak,bonus);
+  if (mode==="daily") profile.dailyResults[roundDay]={correct:correctCount,timeout:timeoutCount,score};
+  const profileSaved=saveStorage(PROFILE_KEY,JSON.stringify(profile));
   renderProfile();
-  $("final-score").textContent = score;
-  $("result-heading").textContent = correctCount === questions.length ? "Mükemmel sonuç!" : correctCount === 0 ? "Bir sonraki yarışmada daha iyisi!" : "Yarışma tamamlandı!";
-  $("result-detail").textContent = `${category} · ${LEVELS[difficulty]} · ${questions.length} soru`;
-  $("result-correct").textContent = correctCount;
-  $("result-wrong").textContent = questions.length - correctCount - timeoutCount;
-  $("result-timeout").textContent = timeoutCount;
-  $("result-xp").textContent = `+${score} XP`;
-  const newLevel = Math.floor(profile.xp / XP_PER_LEVEL) + 1;
-  $("level-up").textContent = newLevel > oldLevel ? `🎉 Seviye ${newLevel} açıldı!` : "";
-  $("storage-note").textContent = bestSaved && profileSaved ? "" : "Bu tarayıcı ilerlemeyi kaydedemedi. Puanın yalnızca bu oturumda saklanıyor.";
+  const newLevel=Math.floor(profile.xp/XP_PER_LEVEL)+1;
+  const heading=correctCount===questions.length ? "Mükemmel sonuç!" : correctCount===0 ? "Bir sonraki yarışmada daha iyisi!" : "Yarışma tamamlandı!";
+  renderResult(heading,score+bonus,newLevel>oldLevel?`🎉 Seviye ${newLevel} açıldı!`:"",bestSaved&&profileSaved?"":"Bu tarayıcı ilerlemeyi kaydedemedi. Puanın yalnızca bu oturumda saklanıyor.");
+}
+function renderResult(heading, earnedXP, levelText, storageText, archived=false) {
+  $("final-score").textContent=score;
+  $("result-heading").textContent=heading;
+  $("result-detail").textContent=mode==="classic" ? `${category} · ${LEVELS[difficulty]} · ${questions.length} soru` : `${MODE_NAMES[mode]} · ${questions.length} soru${mode==="daily"?" · "+roundDay:""}`;
+  $("result-correct").textContent=correctCount;
+  $("result-wrong").textContent=questions.length-correctCount-timeoutCount;
+  $("result-timeout").textContent=timeoutCount;
+  $("result-xp").textContent=archived ? `Günün kazancı: +${earnedXP} XP` : `+${earnedXP} XP`;
+  $("level-up").textContent=levelText || (mode==="daily" ? "20 XP günlük tamamlama bonusu dahil." : "");
+  $("storage-note").textContent=storageText;
+  if (mode==="daily") $("again-btn").classList.add("hidden"); else $("again-btn").classList.remove("hidden");
   show(result);
 }
-$("again-btn").addEventListener("click", () => startQuiz(category, difficulty));
+$("again-btn").addEventListener("click", () => { if(mode==="marathon") startMarathon(); else if(mode==="classic") startQuiz(category,difficulty); });
+$("marathon-btn").addEventListener("click",startMarathon);
+$("daily-btn").addEventListener("click",startDaily);
 function goHome() {
   if (!quiz.classList.contains("hidden") && !window.confirm("Yarışmadan çıkarsan bu turdaki puanın ve XP'n kaydedilmez. Çıkmak istiyor musun?")) return;
-  clearInterval(timerId); locked = true; show(home);
+  clearInterval(timerId); locked = true; renderProfile(); show(home);
 }
 $("home-btn").addEventListener("click", goHome);
 $("brand-home").addEventListener("click", goHome);

@@ -95,3 +95,59 @@ const reload=boot(storage);assert.equal(reload.elements['best-score'].textConten
 const corrupt=boot(new Map([['quizworld-profile-v1','not json']]));assert.equal(corrupt.elements['player-level'].textContent,1);
 const blocked=boot(new Map(),true);blocked.click('quick-play');for(let i=0;i<5;i++){blocked.click('answers',blocked.eval('questions[index][2]'));blocked.click('next-btn');}assert(blocked.elements['storage-note'].textContent.includes('kaydedemedi'));
 console.log('PASS: 147 unique questions; seven categories × three levels; randomized questions/choices and correct answer mapping; no repeats in rounds; optimal repeat avoidance; 7 complete quizzes; wrong answer and timeout; streak, XP, level and accuracy; backward record compatibility; exit and replay; persistence, corrupted and blocked storage.');
+
+// v0.4: deterministic daily questions, seven-category marathon and compatible persistent profiles.
+const dailyA=JSON.stringify(run('makeDailyRound("2027-01-01")'));
+const dailyB=JSON.stringify(reload.eval('makeDailyRound("2027-01-01")'));
+assert.equal(dailyA,dailyB);
+assert.notEqual(dailyA,JSON.stringify(run('makeDailyRound("2027-01-02")')));
+assert.equal(run('dateKey(new Date("2027-01-01T20:59:59Z"))'),'2027-01-01');
+assert.equal(run('dateKey(new Date("2027-01-01T21:00:00Z"))'),'2027-01-02');
+assert.equal(run('dailyStreak({"2026-12-31":{},"2027-01-01":{}},"2027-01-02")'),2);
+assert.equal(run('dailyStreak({"2026-12-31":{},"2027-01-01":{}},"2027-01-03")'),0);
+for(let n=0;n<40;n++) {
+ const rows=run('makeMultiRound()');
+ assert.equal(rows.length,10);assert.equal(new Set(rows.map(q=>q[0])).size,10);
+ assert.equal(new Set(rows.map(q=>q[4])).size,7);
+ const counts={easy:0,medium:0,hard:0};
+ for(const row of rows) {
+   const original=data[row[4]].questions.find(q=>q[0]===row[0]);
+   assert.equal(original[1][original[2]],row[1][row[2]]);
+   counts[row[3]]++;
+ }
+ assert.deepEqual(counts,{easy:4,medium:4,hard:2});
+}
+const oldProfile=JSON.stringify({rounds:2,answered:10,correct:8,xp:80,bestStreak:4,categories:{"Bilim":{rounds:2,answered:10,correct:8}}});
+const legacyStore=new Map([['quizworld-profile-v1',oldProfile],['quizworld-best-score-v1','40']]);
+const multi=boot(legacyStore), m=multi.elements;
+assert.equal(multi.eval('profile.modes.classic.rounds'),2);assert.equal(m['best-score'].textContent,40);
+function completeMulti(game){
+ for(let i=0;i<10;i++){
+  assert.equal(game.elements.progress.textContent,`${i+1} / 10`);
+  game.click('answers',game.eval('questions[index][2]'));
+  game.click('next-btn');
+ }
+ assert(!game.hidden('result'));
+}
+multi.click('marathon-btn');assert.equal(multi.eval('mode'),'marathon');completeMulti(multi);
+assert.equal(m['final-score'].textContent,100);assert.equal(m['best-score'].textContent,40);
+assert.equal(m['marathon-record'].textContent,'Rekor: 100 puan');
+assert.equal(m['result-xp'].textContent,'+100 XP');
+assert.equal(multi.eval('profile.xp'),180);
+assert.equal(multi.eval('profile.modes.marathon.rounds'),1);
+assert.equal(multi.eval('profile.answered'),20);
+assert.equal(multi.eval('Object.values(profile.categories).reduce((n,c)=>n+c.answered,0)'),20);
+multi.click('again-btn');assert.equal(multi.eval('mode'),'marathon');multi.click('exit-quiz');assert.equal(multi.eval('profile.xp'),180);
+multi.click('daily-btn');assert.equal(multi.eval('mode'),'daily');completeMulti(multi);
+assert.equal(m['result-xp'].textContent,'+120 XP');assert.equal(multi.eval('profile.xp'),300);
+assert.equal(multi.eval('profile.modes.daily.rounds'),1);
+assert(multi.hidden('again-btn'));
+multi.click('home-btn');assert(m['daily-status'].textContent.includes('100 / 100'));assert(m['daily-streak'].textContent.includes('1 gün'));
+multi.click('daily-btn');assert(!multi.hidden('result'));assert.equal(m['result-heading'].textContent,'Bugünkü yarışman');
+assert.equal(multi.eval('profile.xp'),300);
+const multiReload=boot(legacyStore);
+assert.equal(multiReload.elements['marathon-record'].textContent,'Rekor: 100 puan');
+assert.equal(multiReload.elements['best-score'].textContent,40);
+multiReload.click('daily-btn');assert.equal(multiReload.eval('profile.modes.daily.rounds'),1);assert.equal(multiReload.eval('profile.xp'),300);
+multiReload.click('home-btn');multiReload.elements.difficulty.value='easy';multiReload.click('categories',0);assert.equal(multiReload.eval('mode'),'classic');assert.equal(multiReload.eval('questions.length'),5);
+console.log('PASS v0.4: deterministic daily set and Istanbul midnight; 40 marathon samples cover 7 categories without duplicates; classic migration and separate records; 10-question rounds; daily +20 XP exactly once; archived daily result; streak and persistence.');

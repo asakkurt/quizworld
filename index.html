@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f4fb">
   <title>QuizWorld – Bilgi Yarışması</title>
-  <link rel="stylesheet" href="css/style.css?v=03">
+  <link rel="stylesheet" href="css/style.css?v=04">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <button id="brand-home" class="brand" type="button" aria-label="QuizWorld ana sayfa"><span class="brand-mark" aria-hidden="true">Q<span>.</span></span><span>Quiz<span class="brand-accent">World</span></span></button>
-      <div class="best"><span class="best-icon" aria-hidden="true">🏆</span><div><span class="best-label">Kişisel rekor</span><strong id="best-score">0</strong><span class="best-unit"> puan</span></div></div>
+      <div class="best"><span class="best-icon" aria-hidden="true">🏆</span><div><span class="best-label">Klasik rekor</span><strong id="best-score">0</strong><span class="best-unit"> puan</span></div></div>
     </header>
 
     <section id="home">
@@ -38,7 +38,12 @@
         <div class="player-stat"><strong id="total-accuracy">—</strong><span>Başarı</span></div>
         <div class="player-stat"><strong id="total-streak">0</strong><span>En iyi seri</span></div>
       </div>
-      <div class="section-heading"><div><h2>Kategoriler</h2><p>Oynamak istediğin konuyu seç.</p></div><span id="category-count" class="category-count">7 kategori</span></div>
+      <div class="section-heading"><div><h2>Oyun modları</h2><p>Yeni bir hedef seç.</p></div></div>
+      <div class="mode-grid">
+        <article class="mode-card"><div class="mode-icon marathon-icon" aria-hidden="true">🏁</div><div class="mode-body"><h3>Maraton</h3><p>7 kategoriden karma 10 soru. 100 puana ulaş!</p><span id="marathon-record" class="mode-status">Rekor: 0 puan</span></div><button id="marathon-btn" class="mode-play" type="button">Başla →</button></article>
+        <article class="mode-card"><div class="mode-icon daily-icon" aria-hidden="true">📅</div><div class="mode-body"><h3>Günlük Yarışma</h3><p>Her gün aynı 10 soru herkes için. Tamamla, +20 bonus XP kazan.</p><span id="daily-status" class="mode-status">Bugün hazır</span><span id="daily-streak" class="mode-status">0 gün seri</span></div><button id="daily-btn" class="mode-play" type="button">Başla →</button></article>
+      </div>
+      <div class="section-heading"><div><h2>Klasik · Kategoriler</h2><p>Oynamak istediğin konuyu seç.</p></div><span id="category-count" class="category-count">7 kategori</span></div>
       <div class="game-settings"><label for="difficulty">Zorluk</label><select id="difficulty"><option value="mixed">Karma</option><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select><span>Her tur 5 soru · Soru başına 15 saniye</span></div>
       <div id="categories" class="categories"></div>
     </section>
@@ -66,8 +71,8 @@
     </section>
     <footer>QuizWorld</footer>
   </main>
-  <script src="js/questions.js?v=03"></script>
-  <script src="js/engine.js?v=03"></script>
-  <script src="js/app.js?v=03"></script>
+  <script src="js/questions.js?v=04"></script>
+  <script src="js/engine.js?v=04"></script>
+  <script src="js/app.js?v=04"></script>
 </body>
 </html>

@@ -184,3 +184,17 @@ footer { text-align: center; font-size: .78rem; font-weight: 700; color: var(--m
   .quiz-stats { gap:5px; }
   .quiz-stats .live-points { padding:7px 8px; font-size:.72rem; }
 }
+
+/* v0.4 — new game modes, same visual identity. */
+.mode-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.mode-card { display:flex; flex-wrap:wrap; align-items:center; gap:13px; padding:17px; background:white; border:1px solid var(--line); border-radius:20px; box-shadow:0 3px 0 #e8e5f0; }
+.mode-icon { flex:none; width:50px; height:50px; display:grid; place-items:center; font-size:1.55rem; border-radius:15px; }
+.marathon-icon { background:#e1f4ff; }
+.daily-icon { background:#fff0c8; }
+.mode-body { flex:1; min-width:125px; }
+.mode-body h3 { margin:0 0 4px; font-size:1.04rem; }
+.mode-body p { margin:0 0 6px; color:var(--muted); font-size:.8rem; line-height:1.4; }
+.mode-status { display:inline-block; font-size:.75rem; font-weight:750; color:#6747e8; margin-right:6px; }
+.mode-play { border:0; border-radius:10px; padding:10px 13px; background:#eee9ff; color:#5232c0; font-size:.82rem; font-weight:800; white-space:nowrap; min-height:44px; }
+.mode-play:hover { background:#e4dcff; }
+@media (max-width:620px) { .mode-grid { grid-template-columns:1fr; gap:11px; }.mode-card { padding:13px; gap:10px; }.mode-icon { width:43px; height:43px; }.mode-body { min-width:105px; }.mode-play { padding:9px 10px; } }
