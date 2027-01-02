@@ -1,11 +1,26 @@
 /* QuizWorld membership – official pinned Supabase client, no server secret. */
 (() => {
   const ui=id=>document.getElementById(id);
-  const redirect="https://asakkurt.github.io/quizworld/";
+  const legacyRedirect="https://asakkurt.github.io/quizworld/";
+  // Both exact URLs are allowed in Supabase; PKCE must return to the same origin.
+  const redirect=window.location?.origin==="https://quizworld.net"?"https://quizworld.net/":legacyRedirect;
+  const returnUrl=new URL(window.location?.href||redirect);
+  const fragment=new URLSearchParams(returnUrl.hash.slice(1));
+  const authCode=returnUrl.searchParams.get("code");
+  const authError=["error","error_code","error_description"].some(key=>returnUrl.searchParams.has(key)||fragment.has(key));
+  const unexpectedToken=fragment.has("access_token")||fragment.has("refresh_token");
+  let handlingCallback=Boolean(authCode||authError||unexpectedToken);
   const dialog=ui("member-dialog"), form=ui("member-form");
   let client=null, activeUser=null, activeProfile=null, view="login", busy=false, recovery=false, revision=0;
   const show=(id,visible)=>ui(id).classList.toggle("hidden",!visible);
-  const status=message=>{ui("member-status").textContent=message;};
+  const status=(message,kind="neutral")=>{ui("member-status").textContent=message;ui("member-status").setAttribute("data-kind",kind);};
+  function showNotice(title,message,kind="success"){
+    ui("member-notice-title").textContent=title;
+    ui("member-notice-text").textContent=message;
+    ui("member-notice").setAttribute("data-kind",kind);
+    show("member-notice",true);
+  }
+  ui("member-notice-close").addEventListener("click",()=>show("member-notice",false));
   const safeNumber=n=>Number.isSafeInteger(n)&&n>=0?n:0;
   const errorMessage=error=>{
     const code=error?.code||"";
@@ -21,27 +36,27 @@
     ui("member-summary").textContent=activeProfile?activeProfile.display_name:(activeUser?"Hesap doğrulanıyor":"Misafir olarak oynuyorsun");
     ui("member-subtitle").textContent=activeProfile
       ? `${safeNumber(activeProfile.bonus_points)} bonus puan · ${safeNumber(activeProfile.practice_xp)} hesap XP'si`
-      : activeUser?"Hesabını açarak durumunu kontrol edebilirsin.":"Üyelik isteğe bağlı · E-posta doğrulaması test aşamasında.";
+      : activeUser?"Hesabını açarak durumunu kontrol edebilirsin.":"Üyelik isteğe bağlı · Doğrulanan üyelere 100 bonus puan.";
     ui("member-open").textContent=activeUser?"Hesabım":"Giriş / Üye ol";
     ui("member-bonus").textContent=activeProfile?String(safeNumber(activeProfile.bonus_points)):"—";
     ui("member-xp").textContent=activeProfile?String(safeNumber(activeProfile.practice_xp)):"—";
   }
   function setView(next,{keepStatus=false}={}){
     view=next;
-    const account=next==="account", signup=next==="signup", reset=next==="reset", update=next==="update";
-    show("member-tabs",!account&&!reset&&!update);
-    show("member-form",!account);show("member-account",account);
+    const account=next==="account", signup=next==="signup", reset=next==="reset", update=next==="update", pending=next==="pending";
+    show("member-tabs",!account&&!reset&&!update&&!pending);
+    show("member-form",!account&&!pending);show("member-account",account);show("member-confirmation",pending);
     show("member-name-wrap",signup);show("member-email-wrap",!update);show("member-password-wrap",!reset);
     show("member-data-note",signup);show("member-forgot",next==="login");show("member-resend",signup||next==="login");
     show("member-guest",!account&&!update);
-    ui("member-name").required=signup;ui("member-name").disabled=!signup;ui("member-email").required=!account&&!update;ui("member-email").disabled=account||update;
-    ui("member-password").disabled=account||reset;ui("member-password").required=!account&&!reset;ui("member-password").minLength=signup||update?8:1;
+    ui("member-name").required=signup;ui("member-name").disabled=!signup;ui("member-email").required=!account&&!update&&!pending;ui("member-email").disabled=account||update||pending;
+    ui("member-password").disabled=account||reset||pending;ui("member-password").required=!account&&!reset&&!pending;ui("member-password").minLength=signup||update?8:1;
     ui("member-password").autocomplete=signup||update?"new-password":"current-password";
     ui("member-password").value="";
     ui("member-login-tab").setAttribute("aria-pressed",String(next==="login"));
     ui("member-signup-tab").setAttribute("aria-pressed",String(signup));
-    ui("member-title").textContent=account?"Hesabım":signup?"QuizWorld'e üye ol":reset?"Şifreni sıfırla":update?"Yeni şifre belirle":"QuizWorld'e giriş yap";
-    ui("member-description").textContent=account?"Üye bonusun ve hesap XP'n burada.":signup?"Ücretsiz ve isteğe bağlı. E-posta doğrulaması test aşamasında; doğrulanmış hesaplar 100 bonus puan alır.":reset?"Şifre sıfırlama bağlantısını e-posta ile iste.":update?"En az 8 karakterli yeni bir şifre seç.":"Hesabına giriş yap veya misafir olarak oynamaya devam et.";
+    ui("member-title").textContent=account?"Hesabım":pending?"E-postanı kontrol et":signup?"QuizWorld'e üye ol":reset?"Şifreni sıfırla":update?"Yeni şifre belirle":"QuizWorld'e giriş yap";
+    ui("member-description").textContent=account?"Üye bonusun ve hesap XP'n burada.":pending?"Üyeliğini tamamlamak için e-posta adresini doğrula.":signup?"Ücretsiz ve isteğe bağlı. Doğrulanmış hesaplar 100 bonus puan alır.":reset?"Şifre sıfırlama bağlantısını e-posta ile iste.":update?"En az 8 karakterli yeni bir şifre seç.":"Hesabına giriş yap veya misafir olarak oynamaya devam et.";
     ui("member-submit").textContent=signup?"Ücretsiz üye ol":reset?"Bağlantı gönder":update?"Şifreyi güncelle":"Giriş yap";
     ui("member-guest").textContent=reset?"Girişe dön":"Misafir olarak devam et";
     if(!keepStatus)status("");
@@ -49,7 +64,7 @@
   }
   function setBusy(value){
     busy=value;
-    for(const id of ["member-submit","member-login-tab","member-signup-tab","member-forgot","member-resend","member-logout","member-close","member-guest"])ui(id).disabled=value;
+    for(const id of ["member-submit","member-login-tab","member-signup-tab","member-forgot","member-resend","member-logout","member-close","member-guest","member-confirm-login","member-confirm-resend"])ui(id).disabled=value;
   }
   function openView(next){
     setView(next);if(!dialog.open)dialog.showModal();
@@ -90,14 +105,17 @@
   ui("member-login-tab").addEventListener("click",()=>setView("login"));
   ui("member-signup-tab").addEventListener("click",()=>setView("signup"));
   ui("member-forgot").addEventListener("click",()=>setView("reset"));
-  ui("member-resend").addEventListener("click",async()=>{
+  ui("member-confirm-login").addEventListener("click",()=>setView("login"));
+  async function resendConfirmation(){
     if(busy)return;if(!client){unavailable();return;}
-    const email=ui("member-email");if(!email.reportValidity())return;
+    const email=ui("member-email");if(!email.value.trim()||(!email.disabled&&!email.reportValidity())){setView("login");status("E-posta adresini gir.","error");return;}
     setBusy(true);status("Doğrulama isteği gönderiliyor…");
     try{const {error}=await client.auth.resend({type:"signup",email:email.value.trim(),options:{emailRedirectTo:redirect}});
-      status(error?errorMessage(error):"Adresine doğrulama e-postası gönderilebiliyorsa gelen kutunu kontrol et.");
-    }catch(error){status(errorMessage(error));}finally{setBusy(false);}
-  });
+      status(error?errorMessage(error):"Doğrulama e-postası isteğin alındı. Gelen kutunu ve spam klasörünü kontrol et.",error?"error":"success");
+    }catch(error){status(errorMessage(error),"error");}finally{setBusy(false);}
+  }
+  ui("member-resend").addEventListener("click",resendConfirmation);
+  ui("member-confirm-resend").addEventListener("click",resendConfirmation);
   form.addEventListener("submit",async e=>{
     e.preventDefault();if(busy)return;if(!client){unavailable();return;}
     const email=ui("member-email").value.trim(),password=ui("member-password").value,name=ui("member-name").value.trim(), action=view;
@@ -108,29 +126,28 @@
       if(action==="signup"){
         const {error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:redirect}});
         if(error)throw error;
-        setView("login");
-        status("Kayıt isteğin alındı. E-posta doğrulama bağlantısı gelirse aç, sonra giriş yap. Genel e-posta gönderimi kurulum aşamasında olabilir.");
+        setView("pending");
       }else if(action==="reset"){
         const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirect});if(error)throw error;
-        setView("login");status("Eğer hesap varsa ve e-posta gönderilebiliyorsa şifre sıfırlama bağlantısı gelen kutuna ulaşacak.");
+        setView("login");status("Eğer hesap varsa ve e-posta gönderilebiliyorsa şifre sıfırlama bağlantısı gelen kutuna ulaşacak.","success");
       }else if(action==="update"){
         if(!recovery)throw Error("recovery required");
         const {error}=await client.auth.updateUser({password});if(error)throw error;
-        recovery=false;setView("account");status("Şifren güncellendi.");
+        recovery=false;setView("account");status("Şifren güncellendi.","success");
         await refreshProfile();
       }else{
         const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
         // The authenticated server and owner-only table determine membership.
         const ok=await loadProfile(data.user);
-        setView("account");status(ok?"Hoş geldin!":"Giriş yapıldı ancak üye profili henüz yüklenemedi.");
+        setView("account");status(ok?"Hoş geldin!":"Giriş yapıldı ancak üye profili henüz yüklenemedi.",ok?"success":"neutral");
       }
-    }catch(error){status(errorMessage(error));}finally{ui("member-password").value="";setBusy(false);}
+    }catch(error){status(errorMessage(error),"error");}finally{ui("member-password").value="";setBusy(false);}
   });
   ui("member-logout").addEventListener("click",async()=>{
     if(!client||busy)return;setBusy(true);
     try{const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;
       ++revision;activeUser=null;activeProfile=null;recovery=false;setView("login");status("Çıkış yaptın. Misafir olarak oynayabilirsin.");
-    }catch(error){status(errorMessage(error));}finally{setBusy(false);}
+    }catch(error){status(errorMessage(error),"error");}finally{setBusy(false);}
   });
   const api={
     beginRound(){
@@ -147,13 +164,53 @@
       }catch(error){return errorMessage(error);}
     }
   };
+  async function processAuthReturn(){
+    let successful=false;
+    ui("member-open").disabled=true;
+    try{
+      if(authError||unexpectedToken||!authCode)throw Error("invalid link");
+      showNotice("E-posta bağlantın kontrol ediliyor…","Lütfen bir an bekle.","neutral");
+      // Exchange the received one-time PKCE code ourselves. An old cached
+      // session or a forged URL parameter must never trigger success.
+      const options=returnUrl.searchParams.has("sb_flow_id")?{flowId:returnUrl.searchParams.get("sb_flow_id")}:undefined;
+      const {data,error}=await client.auth.exchangeCodeForSession(authCode,options);
+      if(error||!data?.session||!data.user?.id)throw error||Error("no session");
+      const verified=await client.auth.getUser();
+      if(verified.error||verified.data?.user?.id!==data.user.id||!verified.data.user.email_confirmed_at)throw verified.error||Error("unverified account");
+      const user=verified.data.user;
+      const ok=await loadProfile(user);
+      if(data.redirectType==="recovery"){
+        recovery=true;show("member-notice",false);openView("update");
+      }else{
+        recovery=false;
+        showNotice("E-posta adresin başarıyla doğrulandı!",ok?"QuizWorld hesabın hazır. Artık üyeliğini kullanabilirsin.":"E-posta doğrulaman tamamlandı. Profilini hesabından yeniden yükleyebilirsin.");
+      }
+      successful=true;
+    }catch{
+      showNotice("Bağlantı doğrulanamadı","Bağlantı kullanılmış, süresi dolmuş veya farklı tarayıcıda açılmış olabilir. Giriş yapmayı dene; gerekirse yeni bir doğrulama bağlantısı iste.","error");
+    }finally{
+      // Remove only authentication parameters so refresh cannot replay a code.
+      for(const key of ["code","sb_flow_id","error","error_code","error_description"])returnUrl.searchParams.delete(key);
+      if(authError||unexpectedToken)returnUrl.hash="";
+      try{window.history.replaceState(window.history.state,"",returnUrl.href);}catch{}
+      handlingCallback=false;
+      ui("member-open").disabled=false;
+      if(!successful){
+        try{
+          const session=await client.auth.getSession();
+          if(session.data?.session?.user)await loadProfile(session.data.session.user);
+        }catch{}
+      }
+    }
+  }
   window.QuizWorldMembers=api;
   setView("login");
   try{
-    if(!window.supabase?.createClient||!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(REPORT_CONFIG.url)||!REPORT_CONFIG.publishableKey.startsWith("sb_publishable_"))return;
-    client=window.supabase.createClient(REPORT_CONFIG.url,REPORT_CONFIG.publishableKey,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"quizworld-auth-v1"}});
+    if(!window.supabase?.createClient||!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(REPORT_CONFIG.url)||!REPORT_CONFIG.publishableKey.startsWith("sb_publishable_")){if(handlingCallback)showNotice("Üyelik bağlantısı açılamadı","Bir süre sonra tekrar dene.","error");return;}
+    client=window.supabase.createClient(REPORT_CONFIG.url,REPORT_CONFIG.publishableKey,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"quizworld-auth-v1"}});
     client.auth.onAuthStateChange((event,session)=>{
       // Supabase auth callbacks must not await further client calls inside its lock.
+      if(handlingCallback)return;
       if(event==="PASSWORD_RECOVERY"){recovery=true;openView("update");}
       if(event==="SIGNED_OUT"){
         ++revision;activeUser=null;activeProfile=null;recovery=false;updateStrip();
@@ -168,5 +225,6 @@
         },0);
       }
     });
-  }catch{client=null;}
+    if(handlingCallback)processAuthReturn();
+  }catch{client=null;if(handlingCallback)showNotice("Üyelik bağlantısı açılamadı","Bir süre sonra tekrar dene.","error");}
 })();

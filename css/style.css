@@ -430,3 +430,20 @@ button:focus-visible,select:focus-visible { outline:3px solid #5145bd; outline-o
   .member-open { padding:8px 9px; font-size:.76rem; }
   .member-dialog { padding:16px; }
 }
+
+/* v0.12 — accessible success/pending and verification-return feedback. */
+.member-confirmation { display:grid; gap:10px; }
+.member-success-panel { display:grid; gap:8px; padding:16px; border:1px solid #85c5a5; border-radius:14px; background:#e1f6e8; color:#175b3a; line-height:1.55; }
+.member-success-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#237a50; color:white; font-size:1.45rem; line-height:1; font-weight:900; }
+.member-success-panel strong { font-size:1.02rem; }
+.member-success-panel p { margin:0; font-size:.86rem; }
+.member-notice { display:flex; align-items:flex-start; gap:10px; padding:14px 15px; margin-bottom:13px; border:1px solid #85c5a5; border-radius:15px; background:#e1f6e8; color:#175b3a; }
+.member-notice[data-kind="error"] { border-color:#e4b7a0; background:#fcece5; color:#903b27; }
+.member-notice-copy { flex:1; min-width:0; }
+.member-notice-copy strong { font-size:1rem; line-height:1.4; overflow-wrap:anywhere; }
+.member-notice-copy p { margin:4px 0 0; font-size:.85rem; line-height:1.45; }
+.member-notice-close { flex:none; width:44px; height:44px; padding:0; border:0; border-radius:9px; background:transparent; color:inherit; font-size:1.5rem; }
+.member-notice-close:hover { background:#173b2411; }
+.member-status[data-kind="success"]:not(:empty) { background:#e1f6e8; border:1px solid #85c5a5; border-radius:10px; padding:10px; color:#175b3a; }
+.member-status[data-kind="error"]:not(:empty) { background:#fcece5; border:1px solid #e4b7a0; border-radius:10px; padding:10px; color:#903b27; }
+.member-notice[data-kind="neutral"] { background:#e4e9f4; border-color:#aebbd2; color:#34435f; }
