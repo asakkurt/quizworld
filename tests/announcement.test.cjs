@@ -1,0 +1,13 @@
+const fs=require("node:fs"), path=require("node:path"), assert=require("node:assert/strict");
+const root=path.resolve(__dirname,".."), html=fs.readFileSync(root+"/index.html","utf8"), css=fs.readFileSync(root+"/css/style.css","utf8");
+const start=html.indexOf('<aside class="announcement"'),end=html.indexOf("</aside>",start),bar=html.slice(start,end);
+assert(start>0&&end<html.indexOf('<header class="topbar"'));
+assert.match(bar,/Planlanan özellikler <small>Henüz aktif değil<\/small>/);
+const messages=[...bar.matchAll(/<li class="announcement-face"><span aria-hidden="true">.*?<\/span><strong>(.*?)<\/strong><\/li>/g)].map(m=>m[1]);
+assert.deepEqual(messages,["Üye olan her kullanıcıya 100 puan bonus hediye!","Her hafta 10.000 TL değerinde ödül havuzu!","7 farklı kategoride toplamda +10.000 soru!","Tek kişilik, iki kişilik ya da Multiplayer mod ile dilediğiniz gibi oynayın!"]);
+assert.match(bar,/type="checkbox" id="announcement-pause"/);assert.match(bar,/for="announcement-pause"/);
+assert.match(css,/animation:announcement-turn 20s infinite/);
+for (const [percent,deg] of [[25,90],[50,180],[75,270],[100,360]]) assert.match(css,new RegExp(percent+"%[^{}]*\\{[^{}]*rotateX\\("+deg+"deg\\)"));
+assert.match(css,/\.announcement-pause:checked ~ \.announcement-window \.announcement-rotor \{ animation-play-state:paused/);
+assert.match(css,/@media \(prefers-reduced-motion:reduce\) \{\s*\.announcement[\s\S]*?\.announcement-face \{ position:static; transform:none/);
+console.log("PASS announcement: four planned messages, 5-second rotation, pause, reduced-motion layout.");

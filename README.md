@@ -1,6 +1,6 @@
 # QuizWorld
 
-Türkçe bilgi yarışması platformu — v0.9.
+Türkçe bilgi yarışması platformu — v0.10.
 
 ## Çalıştırma
 `index.html` dosyasını tarayıcıda açabilir veya GitHub Pages üzerinden oynayabilirsin. Kurulum gerekmez.
@@ -14,8 +14,11 @@ Türkçe bilgi yarışması platformu — v0.9.
 - `js/app.js`: Ekranlar, etkileşim ve yerel kayıt
 - `tests/quizworld.test.cjs`: Otomatik oyun ve veri testleri (`node tests/quizworld.test.cjs`)
 
-## Güncelleme geçmişi (v0.9)
-Ana sayfanın altındaki güncelleme notları, v0.1–v0.9 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde listeyi güncel tut.
+## Güncelleme geçmişi (v0.10)
+Ana sayfanın altındaki güncelleme notları, v0.1–v0.10 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
+
+## Duyuru barı (v0.10)
+Dört yüzlü bar her beş saniyede aşağıdan yukarıya döner, 20 saniyede başa döner. Duraklatma kontrolü ve azaltılmış hareket desteği vardır. Üyelik bonusu, 10.000 TL ödül havuzu, 10.000+ soru ve çok oyunculu oyun modları **henüz mevcut olmayan geliştirme hedefleridir**. Bu sürüm bu özellikleri etkinleştirmez; canlı soru sayısı 3.500 olarak kalır.
 
 ## Görünüm (v0.6)
 - Yumuşak mavi-gri pastel zemin, renkli kartlar ve koyu indigo giriş alanı.
