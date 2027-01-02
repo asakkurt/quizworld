@@ -390,3 +390,43 @@ button:focus-visible,select:focus-visible { outline:3px solid #5145bd; outline-o
   .announcement-face { position:static; transform:none; border-radius:8px; min-height:44px; padding:8px 10px; }
   .announcement-pause,.announcement-control { display:none; }
 }
+
+/* v0.11 — optional membership UI, without changing guest gameplay. */
+.member-strip { display:flex; align-items:center; gap:12px; padding:12px 15px; margin-bottom:18px; border:1px solid var(--line); border-radius:17px; background:var(--paper); }
+.member-emblem { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:13px; font-size:1.55rem; background:#e4ddfa; color:#5145bd; }
+.member-copy { flex:1; min-width:0; display:grid; gap:4px; }
+.member-copy strong { font-size:.94rem; overflow-wrap:anywhere; }
+.member-copy > span { font-size:.78rem; color:var(--muted); line-height:1.4; }
+.member-open { min-height:44px; flex:none; padding:9px 13px; color:#fff; font-weight:800; border:0; border-radius:10px; background:var(--purple); font-size:.82rem; }
+.member-open:hover { background:#4335a3; }
+.member-dialog { width:min(440px,calc(100% - 28px)); max-height:calc(100% - 28px); overflow:auto; border:1px solid var(--line); border-radius:22px; background:var(--paper); color:var(--ink); padding:22px; box-shadow:0 18px 60px #222d5870; }
+.member-dialog::backdrop { background:#222d5880; }
+.member-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.member-dialog h2 { font-size:1.35rem; margin:0; letter-spacing:-.03em; overflow-wrap:anywhere; }
+.member-close { width:44px; height:44px; flex:none; font-size:1.6rem; color:var(--muted); border:0; border-radius:10px; background:transparent; }
+.member-description,.member-help,.member-status { color:var(--muted); font-size:.83rem; line-height:1.5; margin:8px 0 13px; overflow-wrap:anywhere; }
+.member-status { font-weight:750; }
+.member-status:empty { display:none; }
+.member-tabs { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#dfe5f1; padding:5px; border-radius:12px; margin-bottom:16px; }
+.member-tabs button { padding:9px; min-height:44px; border:0; border-radius:9px; font-weight:750; color:var(--muted); background:transparent; }
+.member-tabs button[aria-pressed="true"] { background:var(--paper); color:var(--purple); box-shadow:0 1px 5px #25355517; }
+.member-form,.member-account { display:grid; gap:11px; }
+.member-field { display:grid; gap:5px; }
+.member-field label { font-size:.82rem; font-weight:750; }
+.member-field input { width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid #aebbd0; background:#f6f8fc; border-radius:10px; color:var(--ink); font:inherit; }
+.member-field input:focus-visible { outline:2px solid var(--purple); outline-offset:1px; }
+.member-text-button { min-height:44px; background:transparent; border:0; color:var(--purple); font-size:.85rem; font-weight:750; text-decoration:underline; text-underline-offset:3px; }
+#member-guest { display:block; margin:9px auto 0; }
+.member-dialog button:disabled { opacity:.63; cursor:default; }
+.member-balance { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.member-balance > div { display:grid; gap:5px; background:#e4ddfa; padding:13px; border-radius:12px; color:#42368c; }
+.member-balance span { font-size:.75rem; font-weight:700; }
+.member-balance strong { font-size:1.55rem; }
+@media (max-width:620px) {
+  .member-strip { gap:8px; padding:10px; }
+  .member-emblem { width:32px; height:32px; font-size:1.2rem; }
+  .member-copy strong { font-size:.83rem; }
+  .member-copy > span { font-size:.7rem; }
+  .member-open { padding:8px 9px; font-size:.76rem; }
+  .member-dialog { padding:16px; }
+}
