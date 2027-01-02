@@ -8,7 +8,18 @@ let best = Math.max(safeCount(Number(readStorage(BEST_KEY) || 0)),profile.modes.
 profile.modes.classic.best=best;
 let category = "", difficulty = "mixed", mode = "classic", roundDay = "", questions = [], responses = [], index = 0, score = 0, correctCount = 0, timeoutCount = 0;
 let streak = 0, bestStreak = 0, timerId = null, seconds = 15, locked = true, roundRecorded = false;
-const recent = new Map();
+const HISTORY_KEY = "quizworld-question-history-v1";
+let recent = parseQuestionHistory(readStorage(HISTORY_KEY));
+function getRecentQuestions() {
+  // Merge browser-tab histories without discarding in-memory history if storage is blocked.
+  const saved=parseQuestionHistory(readStorage(HISTORY_KEY));
+  if(saved.length)recent=rememberQuestions(recent,saved.map(q=>[q]));
+  return recent;
+}
+function saveRecentQuestions(rows) {
+  recent=rememberQuestions(getRecentQuestions(),rows);
+  saveStorage(HISTORY_KEY,JSON.stringify(recent));
+}
 
 function show(section) {
   [home, quiz, result].forEach(el => el.classList.add("hidden"));
@@ -31,12 +42,12 @@ function renderProfile() {
 }
 function renderCategories() {
   const wrap = $("categories");
-  $("category-count").textContent = `${Object.keys(QUIZ_DATA).length} kategori · ${Object.values(QUIZ_DATA).reduce((n,c)=>n+c.questions.length,0)} soru`;
+  $("category-count").textContent = `${Object.keys(QUIZ_DATA).length} kategori`;
   Object.entries(QUIZ_DATA).forEach(([name,data]) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "category";
-    btn.innerHTML = `<span class="category-icon" aria-hidden="true">${data.icon}</span><span class="category-name">${name}</span><span class="category-detail">${data.questions.length} soru</span><span class="category-arrow" aria-hidden="true">→</span>`;
+    btn.innerHTML = `<span class="category-icon" aria-hidden="true">${data.icon}</span><span class="category-name">${name}</span><span class="category-arrow" aria-hidden="true">→</span>`;
     btn.addEventListener("click", () => startQuiz(name, $("difficulty").value));
     wrap.appendChild(btn);
   });
@@ -45,15 +56,14 @@ function startQuiz(name, selected = "mixed") {
   mode = "classic"; roundDay = "";
   difficulty = Object.hasOwn(LEVELS, selected) ? selected : "mixed";
   category = name;
-  const recentKey = `${category}|${difficulty}`;
-  questions = makeRound(QUIZ_DATA[name].questions, difficulty, recent.get(recentKey) || []).map(q=>[...q,name]);
-  recent.set(recentKey, questions.map(q => q[0]));
+  questions = makeRound(QUIZ_DATA[name].questions, difficulty, getRecentQuestions()).map(q=>[...q,name]);
+  saveRecentQuestions(questions);
   beginRound();
 }
 function startMarathon() {
   mode = "marathon"; difficulty="mixed"; category=""; roundDay="";
-  questions = makeMultiRound(Math.random, recent.get("marathon") || []);
-  recent.set("marathon", questions.map(q=>q[0]));
+  questions = makeMultiRound(Math.random, getRecentQuestions());
+  saveRecentQuestions(questions);
   beginRound();
 }
 function refreshSavedProfile() {

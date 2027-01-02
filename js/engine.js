@@ -4,16 +4,15 @@ const ROUND_SIZE = 5;
 const XP_PER_LEVEL = 100;
 const MODE_NAMES = { classic:"Klasik", marathon:"Maraton", daily:"Günlük Yarışma" };
 const MULTI_SIZE = 10, DAILY_BONUS = 20;
-function makeMultiRound(random = Math.random, previous = []) {
-  const names = Object.keys(QUIZ_DATA);
+function makeMultiRound(random = Math.random, previous = [], bank = QUIZ_DATA) {
+  const names = Object.keys(bank);
   const categories = [];
   while (categories.length < MULTI_SIZE) categories.push(...shuffled(names,random).slice(0,MULTI_SIZE-categories.length));
   const levels = shuffled(["easy","easy","easy","easy","medium","medium","medium","medium","hard","hard"], random);
   const used = new Set();
   return categories.map((name,i) => {
-    const pool = QUIZ_DATA[name].questions.filter(q => q[3] === levels[i] && !used.has(q[0]));
-    const unseen = pool.filter(q => !previous.includes(q[0]));
-    const [question,answers,correct,level] = shuffled(unseen.length ? unseen : pool, random)[0];
+    const pool = bank[name].questions.filter(q => q[3] === levels[i] && !used.has(q[0]));
+    const [question,answers,correct,level] = prioritizeUnseen(pool, previous, random)[0];
     used.add(question);
     const options = shuffled(answers.map((answer,j)=>({answer,correct:j===correct})),random);
     return [question,options.map(x=>x.answer),options.findIndex(x=>x.correct),level,name];
@@ -39,7 +38,14 @@ function seededRandom(seed) {
     return ((n ^ n >>> 14) >>> 0) / 4294967296;
   };
 }
-function makeDailyRound(key) { return makeMultiRound(seededRandom("quizworld-daily-v1:" + key)); }
+function makeDailyRound(key) {
+  // Published daily rounds through Jan 2 retain the original catalogue/order.
+  const legacy = key < "2027-01-03";
+  const bank = legacy ? Object.fromEntries(Object.entries(QUIZ_DATA).map(([name,cat])=>[
+    name,{...cat,questions:cat.questions.slice(0,name==="Sinema & Dizi"?142:143)}
+  ])) : QUIZ_DATA;
+  return makeMultiRound(seededRandom((legacy?"quizworld-daily-v1:":"quizworld-daily-v2:")+key),[],bank);
+}
 function dailyStreak(results, key) {
   let day = Object.hasOwn(results,key) ? key : priorDay(key), count=0;
   while (Object.hasOwn(results,day)) { count++; day=priorDay(day); }
@@ -53,12 +59,29 @@ function shuffled(items, random = Math.random) {
   }
   return copy;
 }
+// Shared history is oldest first. Unseen questions always precede repeated ones.
+function prioritizeUnseen(rows, previous, random=Math.random) {
+  const ranks=new Map(previous.map((text,i)=>[text,i]));
+  const unseen=rows.filter(q=>!ranks.has(q[0]));
+  const seen=rows.filter(q=>ranks.has(q[0])).sort((a,b)=>ranks.get(a[0])-ranks.get(b[0]));
+  // Avoid consuming random numbers for an empty list; legacy daily remains deterministic.
+  return [...shuffled(unseen,random),...seen];
+}
+const validQuestionTexts=()=>new Set(Object.values(QUIZ_DATA).flatMap(cat=>cat.questions.map(q=>q[0])));
+function parseQuestionHistory(raw) {
+  try {
+    const value=JSON.parse(raw);
+    if(!Array.isArray(value))return [];
+    const valid=validQuestionTexts();
+    return [...new Set(value.filter(q=>typeof q==="string"&&valid.has(q)))];
+  } catch{return [];}
+}
+function rememberQuestions(history,questions) {
+  const next=questions.map(q=>q[0]), seen=new Set(next);
+  return [...history.filter(q=>!seen.has(q)),...next];
+}
 function makeRound(pool, difficulty, previous = [], random = Math.random) {
-  const take = (rows, n) => {
-    const unseen = shuffled(rows.filter(q => !previous.includes(q[0])), random);
-    const seen = shuffled(rows.filter(q => previous.includes(q[0])), random);
-    return [...unseen, ...seen].slice(0, n);
-  };
+  const take = (rows, n) => prioritizeUnseen(rows,previous,random).slice(0,n);
   let chosen = difficulty === "mixed"
     ? [...take(pool.filter(q => q[3] === "easy"), 2),
        ...take(pool.filter(q => q[3] === "medium"), 2),
