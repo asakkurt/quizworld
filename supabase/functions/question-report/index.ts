@@ -1,15 +1,6 @@
 // The key is public; it identifies the project, not a person. Never expose the server key.
-const SITE_ORIGIN="https://asakkurt.github.io";
+const SITE_ORIGINS=new Set(["https://quizworld.net","https://www.quizworld.net","https://asakkurt.github.io"]);
 const REASONS=new Set(["wrong_answer","options","unclear","typo","other"]);
-const cors={
-  "Access-Control-Allow-Origin":SITE_ORIGIN,
-  "Access-Control-Allow-Methods":"POST, OPTIONS",
-  "Access-Control-Allow-Headers":"apikey, content-type",
-  "Vary":"Origin"
-};
-function json(value:string,status=200) {
-  return new Response(JSON.stringify(value),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
-}
 function envKey(name:string,prefix:string):string {
   try {
     const keys=JSON.parse(Deno.env.get(name)??"{}");
@@ -34,7 +25,18 @@ async function boundedJSON(req:Request) {
 }
 Deno.serve(async(req:Request)=>{
   // Cross-origin browser access restricted to the site's origin; forged origins do not authenticate users.
-  if(req.headers.get("origin")!==SITE_ORIGIN)return json("invalid",403);
+  const origin=req.headers.get("origin")??"";
+  const allowed=SITE_ORIGINS.has(origin);
+  const cors:Record<string,string>={
+    "Access-Control-Allow-Methods":"POST, OPTIONS",
+    "Access-Control-Allow-Headers":"apikey, content-type",
+    "Vary":"Origin"
+  };
+  if(allowed)cors["Access-Control-Allow-Origin"]=origin;
+  function json(value:string,status=200) {
+    return new Response(JSON.stringify(value),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+  }
+  if(!allowed)return json("invalid",403);
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   if(req.method!=="POST")return json("invalid",405);
   const publicKey=envKey("SUPABASE_PUBLISHABLE_KEYS","sb_publishable_");
