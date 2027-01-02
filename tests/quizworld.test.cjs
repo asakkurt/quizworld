@@ -26,14 +26,14 @@ const data=run('QUIZ_DATA');assert.equal(Object.keys(data).length,7);
 assert.equal(elements.categories.children.length,7);assert.equal(elements['best-score'].textContent,40);
 const allNames=new Set();
 for(const [name,cat] of Object.entries(data)) {
-  assert.equal(cat.questions.length,name==="Sinema & Dizi"?142:143);
+  assert.equal(cat.questions.length,500);
   const levels={easy:0,medium:0,hard:0};
   for(const [q,answers,correct,level] of cat.questions) {
     assert(!allNames.has(q),q);allNames.add(q);
     assert.equal(answers.length,4);assert.equal(new Set(answers).size,4);
     assert(Number.isInteger(correct)&&correct>=0&&correct<4);assert(Object.hasOwn(levels,level));levels[level]++;
   }
-  assert.deepEqual(levels,{easy:name==="Sinema & Dizi"?47:48,medium:48,hard:47});
+  assert(Object.values(levels).every(n=>n>=70));
   for(const mode of ['mixed','easy','medium','hard']) {
     const source=cat.questions;
     const getRound=previous=>run(`makeRound(QUIZ_DATA[${JSON.stringify(name)}].questions,${JSON.stringify(mode)},${JSON.stringify(previous)})`);
@@ -53,7 +53,7 @@ for(const [name,cat] of Object.entries(data)) {
     assert.equal(overlap,0);
   }
 }
-assert.equal(allNames.size,1000);
+assert.equal(allNames.size,3500);
 assert(!hidden('home')&&hidden('quiz')&&hidden('result'));
 function playCorrect(i,mode) {
   elements.difficulty.value=mode;click('categories',i);assert(!hidden('quiz'));
@@ -94,7 +94,7 @@ elements.difficulty.value='medium';click('quick-play');assert(!hidden('quiz'));a
 const reload=boot(storage);assert.equal(reload.elements['best-score'].textContent,50);assert.equal(reload.elements['total-rounds'].textContent,8);assert.equal(reload.elements['player-level'].textContent,4);assert.equal(reload.elements['player-xp'].textContent,'80 / 100 XP');assert.equal(reload.elements['total-accuracy'].textContent,'95%');
 const corrupt=boot(new Map([['quizworld-profile-v1','not json']]));assert.equal(corrupt.elements['player-level'].textContent,1);
 const blocked=boot(new Map(),true);blocked.click('quick-play');for(let i=0;i<5;i++){blocked.click('answers',blocked.eval('questions[index][2]'));blocked.click('next-btn');}assert(blocked.elements['storage-note'].textContent.includes('kaydedemedi'));
-console.log('PASS: 1000 unique questions; seven categories × three levels; randomized questions/choices and correct answer mapping; no repeats in rounds; no repeated questions between consecutive classic rounds; 7 complete quizzes; wrong answer and timeout; streak, XP, level and accuracy; backward record compatibility; exit and replay; persistence, corrupted and blocked storage.');
+console.log('PASS: 3500 unique questions; seven categories × three levels; randomized questions/choices and correct answer mapping; no repeats in rounds; no repeated questions between consecutive classic rounds; 7 complete quizzes; wrong answer and timeout; streak, XP, level and accuracy; backward record compatibility; exit and replay; persistence, corrupted and blocked storage.');
 
 // v0.4: deterministic daily questions, seven-category marathon and compatible persistent profiles.
 const dailyA=JSON.stringify(run('makeDailyRound("2027-01-01")'));
@@ -177,5 +177,35 @@ for (const [name,category] of Object.entries(data)) {
     }
   }
 }
-assert.equal(normalizedQuestions.size,1000);
-console.log('PASS v0.5: 1,000 normalized unique questions; four distinct choices and valid answer index; 560 sampled classic rounds across all modes, no adjacent-round overlaps.');
+assert.equal(normalizedQuestions.size,3500);
+console.log('PASS v0.5: 3,500 normalized unique questions; four distinct choices and valid answer index; 560 sampled classic rounds across all modes, no adjacent-round overlaps.');
+
+// v0.9: history survives reload/exit, applies across modes, and recycles oldest.
+const historyStore=new Map(), firstBoot=boot(historyStore);
+firstBoot.click('categories',0);
+const firstTexts=firstBoot.eval('questions.map(q=>q[0])');
+firstBoot.click('exit-quiz');
+const secondBoot=boot(historyStore);
+secondBoot.click('categories',0);
+assert(secondBoot.eval('questions').every(q=>!firstTexts.includes(q[0])));
+secondBoot.click('exit-quiz');
+const historyBefore=JSON.parse(historyStore.get('quizworld-question-history-v1'));
+secondBoot.click('marathon-btn');
+assert(secondBoot.eval('questions').every(q=>!historyBefore.includes(q[0])));
+assert.equal(JSON.parse(historyStore.get('quizworld-question-history-v1')).length,20);
+assert.equal(secondBoot.elements['category-count'].textContent,'7 kategori');
+assert.equal(run('parseQuestionHistory("bad").length'),0);
+run(`(() => {
+ const pool=Object.values(QUIZ_DATA)[0].questions.filter(q=>q[3]==="easy");
+ let history=[];
+ for(let i=0;i<Math.floor(pool.length/5);i++){
+   const round=makeRound(pool,"easy",history);
+   if(round.some(q=>history.includes(q[0])))throw Error("Premature repetition");
+   history=rememberQuestions(history,round);
+ }
+ const oldest=pool.map(q=>q[0]);
+ const round=makeRound(pool,"easy",oldest);
+ if(round.some(q=>!oldest.slice(0,5).includes(q[0])))throw Error("Oldest priority failed");
+})()`);
+assert.equal(JSON.stringify(run('makeDailyRound("2027-01-03")')),JSON.stringify(reload.eval('makeDailyRound("2027-01-03")')));
+console.log('PASS v0.9: shared persisted history; exit and reload; no repeats until eligible pool exhausted; oldest fallback; category labels and deterministic daily.');

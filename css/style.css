@@ -346,3 +346,7 @@ button:focus-visible,select:focus-visible { outline:3px solid #5145bd; outline-o
   .release-notes { font-size:.83rem; padding:13px 14px 14px 30px; }
   .release-context { margin:12px 14px 0; }
 }
+
+/* v0.9 — compact category cards without question-count labels. */
+.category { min-height:128px; }
+@media (max-width:620px) { .category { min-height:110px; } }
