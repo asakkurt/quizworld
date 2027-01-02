@@ -1,6 +1,6 @@
 # QuizWorld
 
-Türkçe bilgi yarışması platformu — v0.12.
+Türkçe bilgi yarışması platformu — v0.13.
 
 ## Çalıştırma
 `index.html` dosyasını tarayıcıda açabilir veya GitHub Pages üzerinden oynayabilirsin. Kurulum gerekmez.
@@ -14,8 +14,8 @@ Türkçe bilgi yarışması platformu — v0.12.
 - `js/app.js`: Ekranlar, etkileşim ve yerel kayıt
 - `tests/quizworld.test.cjs`: Otomatik oyun ve veri testleri (`node tests/quizworld.test.cjs`)
 
-## Güncelleme geçmişi (v0.12)
-Ana sayfanın altındaki güncelleme notları, v0.1–v0.12 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
+## Güncelleme geçmişi (v0.13)
+Ana sayfanın altındaki güncelleme notları, v0.1–v0.13 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
 
 ## Duyuru barı (v0.10)
 Dört yüzlü bar her beş saniyede aşağıdan yukarıya döner, 20 saniyede başa döner. Duraklatma kontrolü ve azaltılmış hareket desteği vardır. v0.11 doğrulanmış üyelere 100 bonus puanı etkinleştirir; 10.000 TL ödül havuzu, 10.000+ soru ve çok oyunculu oyun modları **henüz mevcut olmayan geliştirme hedefleridir**. Canlı soru sayısı 3.500 olarak kalır.
@@ -74,7 +74,14 @@ Yeni sorular özgün biçimde hazırlandı; v0.9 için elle derlenmiş olgular v
 ## Üyelik doğrulama bildirimleri (v0.12)
 - Kayıt API tarafından kabul edildiğinde yeşil onay ekranı gösterilir; mesaj e-posta teslimatını garanti etmez (mevcut hesap ayrımını ifşa etmez). Spam klasörünü kontrol etme, giriş ve yeniden gönderme seçenekleri sunulur.
 - PKCE dönüş kodu tek kez açıkça değiştirilir; Supabase `getUser()` üzerinden aynı üyenin `email_confirmed_at` alanı doğrulanmadan yeşil doğrulandı bildirimi gösterilmez. Önceki oturum, sahte URL veya başarısız kod başarı sayılmaz. Kullanılmış/süresi dolmuş bağlantı ve farklı tarayıcı için hata mesajı vardır. Şifre sıfırlama dönüşü ayrı akış olarak korunur.
-- Giriş/şifre sıfırlama/doğrulama dönüş URL’si, kullanılan gerçek siteye göre eski GitHub Pages adresi veya `https://quizworld.net/` olarak seçilir. İki adres de Supabase Redirect URLs listesinde bulunmalıdır. Yeni domainin canlı HTTPS ve hata bildirimi CORS ayarları ayrıca tamamlanmalıdır.
+- Giriş/şifre sıfırlama/doğrulama dönüş URL’si, kullanılan gerçek siteye göre eski GitHub Pages adresi veya `https://quizworld.net/` olarak seçilir. İki adres de Supabase Redirect URLs listesinde bulunmalıdır. Yeni domainin HTTPS ve hata bildirimi CORS uyumu v0.13 kapsamında ele alınır.
 - Türkçe onay e-postası taslağı: `supabase/templates/confirm-signup.html`. Supabase Auth → Email Templates → Confirm signup ekranında konu **QuizWorld e-posta adresini doğrula** olarak girilip şablon yapıştırılabilir. `{{ .ConfirmationURL }}` değiştirilmemelidir. Şablon bu sürümde Supabase’e otomatik uygulanmaz.
 - Resend domaininde DKIM, SPF için CNAME kayıtları ve DMARC kaydı (p=none) görülebilir. Resend Domains ayarlarında Auth e-postaları için Click Tracking kapalı tutulmalıdır; açık izleme doğrulama bağlantılarını değiştirebilir. Teslimatın spam klasörüne düşmesi yeni domain itibarı, posta sağlayıcısı ve e-posta içeriğine bağlıdır; gelen kutusu garanti edilmez. Kullanıcıdan istenmeyen toplu e-posta göndermeyin.
 - Test: `node tests/members.test.cjs` ile kayıt, yeşil onay ekranı, başarılı/başarısız/yanlış hesaplı PKCE geri dönüşü, şifre değiştirme ve yeni domain dönüş adresi; gerçek tarayıcı/e-posta akışı v0.12 için henüz tekrarlanmadı.
+
+
+## Yeni alan adı ve geri bildirim uyumu (v0.13)
+- Ana adres: https://quizworld.net/; GitHub Pages HTTPS yönlendirmesi etkin.
+- Hata bildirimi Edge Function yalnızca quizworld.net, www.quizworld.net ve asakkurt.github.io HTTPS origin'lerini kabul eder. Başka origin'lere CORS izni verilmez. Veritabanı kayıtları, anahtar kontrolleri ve kota kuralları değişmez.
+- Supabase Site URL yeni adres; Redirect URLs listesinde yeni ve eski oyun adresi korunur. Türkçe e-posta şablonu dashboard üzerinden ayrıca uygulanır.
+- Otomatik test: `node tests/report-cors.test.cjs`. Canlı tam bildirim gönderimi ayrıca kullanıcı tarafından denenmelidir.
