@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://rguhboyfkgqnpwsxidma.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>QuizWorld Yönetim</title><link rel="stylesheet" href="css/admin.css?v=014">
+<script defer src="js/vendor/supabase-2.121.0.js"></script><script defer src="js/report-config.js"></script><script defer src="js/admin.js?v=014"></script>
+</head>
+<body>
+<header><a href="./" class="brand">QuizWorld <span>Yönetim</span></a><button type="button" id="logout" hidden>Güvenli çıkış</button></header>
+<main>
+<section id="login" class="panel auth">
+<h1>Yönetici girişi</h1><p>Yalnızca yetkilendirilmiş hesaplar erişebilir.</p>
+<form id="login-form"><label>E-posta<input id="email" type="email" autocomplete="username" required></label>
+<label>Şifre<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Giriş yap</button></form>
+</section>
+<section id="mfa" class="panel auth" hidden><h1>İki aşamalı doğrulama</h1><p id="mfa-desc"></p>
+<div id="enroll" hidden><button type="button" id="enroll-button">Doğrulayıcıyı kur</button><img id="qr" hidden alt="Doğrulayıcı uygulamasında taranacak QR kodu"><p id="manual" hidden></p></div>
+<form id="mfa-form" hidden><label>6 haneli kod<input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button type="submit" class="primary">Doğrula</button></form>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="dashboard" hidden>
+<div class="intro"><h1>Yönetim paneli</h1><button id="refresh" type="button">Yenile</button></div>
+<div class="metrics"><article class="panel"><span>Doğrulanmış üyeler</span><strong id="members">—</strong></article><article class="panel"><span>Üye oyunları</span><strong id="rounds">—</strong></article><article class="panel"><span>Açık bildirimler</span><strong id="open_reports">—</strong></article><article class="panel"><span>Toplam bildirimler</span><strong id="reports">—</strong></article></div>
+<section class="panel"><div class="intro"><h2>Hatalı soru bildirimleri</h2><label>Durum<select id="filter"><option value="all">Tümü</option><option value="new">Yeni</option><option value="reviewing">İnceleniyor</option><option value="resolved">Çözüldü</option><option value="dismissed">Reddedildi</option></select></label></div>
+<div id="report-list"></div><div class="pager"><button id="prev" type="button" disabled>Önceki</button><span id="page">1. sayfa</span><button id="next" type="button" disabled>Sonraki</button></div></section>
+</section>
+</main></body></html>

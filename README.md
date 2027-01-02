@@ -1,6 +1,6 @@
 # QuizWorld
 
-Türkçe bilgi yarışması platformu — v0.13.
+Türkçe bilgi yarışması platformu — v0.14.
 
 ## Çalıştırma
 `index.html` dosyasını tarayıcıda açabilir veya GitHub Pages üzerinden oynayabilirsin. Kurulum gerekmez.
@@ -14,8 +14,8 @@ Türkçe bilgi yarışması platformu — v0.13.
 - `js/app.js`: Ekranlar, etkileşim ve yerel kayıt
 - `tests/quizworld.test.cjs`: Otomatik oyun ve veri testleri (`node tests/quizworld.test.cjs`)
 
-## Güncelleme geçmişi (v0.13)
-Ana sayfanın altındaki güncelleme notları, v0.1–v0.13 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
+## Güncelleme geçmişi (v0.14)
+Ana sayfanın altındaki güncelleme notları, v0.1–v0.14 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
 
 ## Duyuru barı (v0.10)
 Dört yüzlü bar her beş saniyede aşağıdan yukarıya döner, 20 saniyede başa döner. Duraklatma kontrolü ve azaltılmış hareket desteği vardır. v0.11 doğrulanmış üyelere 100 bonus puanı etkinleştirir; 10.000 TL ödül havuzu, 10.000+ soru ve çok oyunculu oyun modları **henüz mevcut olmayan geliştirme hedefleridir**. Canlı soru sayısı 3.500 olarak kalır.
@@ -85,3 +85,11 @@ Yeni sorular özgün biçimde hazırlandı; v0.9 için elle derlenmiş olgular v
 - Hata bildirimi Edge Function yalnızca quizworld.net, www.quizworld.net ve asakkurt.github.io HTTPS origin'lerini kabul eder. Başka origin'lere CORS izni verilmez. Veritabanı kayıtları, anahtar kontrolleri ve kota kuralları değişmez.
 - Supabase Site URL yeni adres; Redirect URLs listesinde yeni ve eski oyun adresi korunur. Türkçe e-posta şablonu dashboard üzerinden ayrıca uygulanır.
 - Otomatik test: `node tests/report-cors.test.cjs`. Canlı tam bildirim gönderimi ayrıca kullanıcı tarafından denenmelidir.
+
+## Yönetim paneli (v0.14 — test, henüz canlı değil)
+- `admin.html`: yönetici hesabı ile giriş. Ayrı, geçici bellek oturumu; normal üyelik oturumu kullanılmaz. Oturum sunucuda en çok 30 dakika, istemcide 10 dakika hareketsizlik ile kapatılır. Yalnızca izinli ve e-postası doğrulanmış hesaplar.
+- `supabase/admin_setup.sql`: ayrı, API'ye açılmayan şema; hiçbir yöneticiye kendiliğinden yetki vermez. Sadece proje veritabanı sahibi yönetici hesabını kaydedebilir. Onaylı TOTP faktörü sahibi tarafından ayrıca atanır. Her okuma/yazmada gerçek kullanıcı, sunucu oturumu, AAL2, onaylı faktör, süre ve izin denetlenir. Yetki iptali eski token olsa bile etkilidir. Raporlara doğrudan istemci erişimi kapalı kalır. Durum değişikliği audit tablosuna aynı işlemde yazılır.
+- Yönetim ekranı yalnızca toplu istatistikleri ve soru bildirimlerini gösterir; üye e-postalarını listelemez. Rapor içeriği metin olarak işlenir; HTML olarak çalıştırılmaz. Gizli anahtar veya doğrulama sırrı GitHub'a eklenmez.
+- Canlıya almadan önce: `begin;` + admin_setup.sql + tests/admin-db.sql + `rollback;` ile yetki testlerini çalıştır; başarılı testten sonra şemayı kalıcı uygula, Supabase güvenlik danışmanını kontrol et. SQL testi için izin alınmadığı için henüz çalıştırılmamıştır. Gerçek TOTP ve oturum akışı da doğrulanmadan üretim erişimi açılmamalıdır.
+- Kurulum: kurucu ayrı bir hesap açıp e-postasını doğrular; proje sahibi doğrulanmış kullanıcı UUID'sini ve hesabın kendisine ait olduğunu kontrol ederek registry'ye sadece user_id ekler. Önceki oyuncu hesabı kullanılmaz. Yönetici admin.html sayfasında TOTP kurar. Kurucu kendi cihazındaki TOTP'yi doğrular, proje sahibi doğrulanmış faktörün kimliğini (sır veya QR değil) kontrol edip registry.factor_id olarak onaylar. Ekrandaki 6 haneli kod, şifre veya QR hiçbir üçüncü kişiye verilmez. Faktör kaybolursa mevcut izin kaldırılır ve yeni cihaz sadece proje sahibi tarafından kontrollü şekilde onaylanır.
+- Admin hesabı için ayrı güçlü benzersiz şifre ve güvenli e-posta hesabı kullan; bu sürümde destek posta kutusu, ödül ve soru düzenleme henüz eklenmedi.
