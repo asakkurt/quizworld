@@ -1,6 +1,6 @@
 # QuizWorld
 
-Türkçe bilgi yarışması platformu — v0.11.
+Türkçe bilgi yarışması platformu — v0.12.
 
 ## Çalıştırma
 `index.html` dosyasını tarayıcıda açabilir veya GitHub Pages üzerinden oynayabilirsin. Kurulum gerekmez.
@@ -14,8 +14,8 @@ Türkçe bilgi yarışması platformu — v0.11.
 - `js/app.js`: Ekranlar, etkileşim ve yerel kayıt
 - `tests/quizworld.test.cjs`: Otomatik oyun ve veri testleri (`node tests/quizworld.test.cjs`)
 
-## Güncelleme geçmişi (v0.11)
-Ana sayfanın altındaki güncelleme notları, v0.1–v0.11 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
+## Güncelleme geçmişi (v0.12)
+Ana sayfanın altındaki güncelleme notları, v0.1–v0.12 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
 
 ## Duyuru barı (v0.10)
 Dört yüzlü bar her beş saniyede aşağıdan yukarıya döner, 20 saniyede başa döner. Duraklatma kontrolü ve azaltılmış hareket desteği vardır. v0.11 doğrulanmış üyelere 100 bonus puanı etkinleştirir; 10.000 TL ödül havuzu, 10.000+ soru ve çok oyunculu oyun modları **henüz mevcut olmayan geliştirme hedefleridir**. Canlı soru sayısı 3.500 olarak kalır.
@@ -69,4 +69,12 @@ Yeni sorular özgün biçimde hazırlandı; v0.9 için elle derlenmiş olgular v
 ### Kullanıcıya açmadan önce e-posta ayarı (zorunlu)
 1. Supabase [Authentication → URL Configuration](https://supabase.com/dashboard/project/rguhboyfkgqnpwsxidma/auth/url-configuration) bölümünde Site URL ve Redirect URLs içerisinde tam `https://asakkurt.github.io/quizworld/` adresi olmalı. Yeni domain eklenirse bu ayar ve `js/members.js` içindeki doğrulama dönüş adresi güncellenir.
 2. Email provider açık ve Confirm email etkin kalmalı. Varsayılan Supabase SMTP yalnızca proje ekibi e-postalarına gönderim yapar; [özel SMTP](https://supabase.com/docs/guides/auth/auth-smtp) veya e-posta gönderim hook'u genel kayıt için gereklidir. SMTP bilgileri sadece Supabase dashboard'da girilmeli, GitHub'a eklenmemelidir.
-3. Projenin [SMTP ekranı](https://supabase.com/dashboard/project/rguhboyfkgqnpwsxidma/auth/smtp) üzerinden kullanıcının seçtiği servisi yapılandır. Ardından proje ekibindeki ve ekip dışındaki yetkili test adresleriyle gerçek kayıt/e-posta doğrulama, yeniden giriş, şifre resetleme ve üye XP senaryolarını doğrula. Şu an bu uçtan uca e-posta akışı test edilmedi.
+3. Projenin [SMTP ekranı](https://supabase.com/dashboard/project/rguhboyfkgqnpwsxidma/auth/smtp) üzerinden kullanıcının seçtiği servisi yapılandır. Ardından proje ekibindeki ve ekip dışındaki yetkili test adresleriyle gerçek kayıt/e-posta doğrulama, yeniden giriş, şifre resetleme ve üye XP senaryolarını doğrula. v0.11 yayında gerçek kayıt, doğrulama ve hesap XP’si kurucu tarafından başarıyla test edildi. v0.12 bildirimlerinin gerçek e-posta akışı ayrıca test edilmelidir.
+
+## Üyelik doğrulama bildirimleri (v0.12)
+- Kayıt API tarafından kabul edildiğinde yeşil onay ekranı gösterilir; mesaj e-posta teslimatını garanti etmez (mevcut hesap ayrımını ifşa etmez). Spam klasörünü kontrol etme, giriş ve yeniden gönderme seçenekleri sunulur.
+- PKCE dönüş kodu tek kez açıkça değiştirilir; Supabase `getUser()` üzerinden aynı üyenin `email_confirmed_at` alanı doğrulanmadan yeşil doğrulandı bildirimi gösterilmez. Önceki oturum, sahte URL veya başarısız kod başarı sayılmaz. Kullanılmış/süresi dolmuş bağlantı ve farklı tarayıcı için hata mesajı vardır. Şifre sıfırlama dönüşü ayrı akış olarak korunur.
+- Giriş/şifre sıfırlama/doğrulama dönüş URL’si, kullanılan gerçek siteye göre eski GitHub Pages adresi veya `https://quizworld.net/` olarak seçilir. İki adres de Supabase Redirect URLs listesinde bulunmalıdır. Yeni domainin canlı HTTPS ve hata bildirimi CORS ayarları ayrıca tamamlanmalıdır.
+- Türkçe onay e-postası taslağı: `supabase/templates/confirm-signup.html`. Supabase Auth → Email Templates → Confirm signup ekranında konu **QuizWorld e-posta adresini doğrula** olarak girilip şablon yapıştırılabilir. `{{ .ConfirmationURL }}` değiştirilmemelidir. Şablon bu sürümde Supabase’e otomatik uygulanmaz.
+- Resend domaininde DKIM, SPF için CNAME kayıtları ve DMARC kaydı (p=none) görülebilir. Resend Domains ayarlarında Auth e-postaları için Click Tracking kapalı tutulmalıdır; açık izleme doğrulama bağlantılarını değiştirebilir. Teslimatın spam klasörüne düşmesi yeni domain itibarı, posta sağlayıcısı ve e-posta içeriğine bağlıdır; gelen kutusu garanti edilmez. Kullanıcıdan istenmeyen toplu e-posta göndermeyin.
+- Test: `node tests/members.test.cjs` ile kayıt, yeşil onay ekranı, başarılı/başarısız/yanlış hesaplı PKCE geri dönüşü, şifre değiştirme ve yeni domain dönüş adresi; gerçek tarayıcı/e-posta akışı v0.12 için henüz tekrarlanmadı.

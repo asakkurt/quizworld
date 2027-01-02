@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#dce5ee">
   <title>QuizWorld – Bilgi Yarışması</title>
-  <link rel="stylesheet" href="css/style.css?v=011">
+  <link rel="stylesheet" href="css/style.css?v=012">
 </head>
 <body>
   <main class="app">
@@ -28,9 +28,13 @@
     </header>
 
     <section id="home">
+      <div id="member-notice" class="member-notice hidden">
+        <div class="member-notice-copy" role="status" aria-live="polite"><strong id="member-notice-title"></strong><p id="member-notice-text"></p></div>
+        <button id="member-notice-close" type="button" class="member-notice-close" aria-label="Bildirimi kapat">×</button>
+      </div>
       <section class="member-strip" aria-label="QuizWorld üyeliği">
         <span class="member-emblem" aria-hidden="true">♟</span>
-        <div class="member-copy"><strong id="member-summary">Misafir olarak oynuyorsun</strong><span id="member-subtitle">Üyelik isteğe bağlı · E-posta doğrulaması test aşamasında.</span></div>
+        <div class="member-copy"><strong id="member-summary">Misafir olarak oynuyorsun</strong><span id="member-subtitle">Üyelik isteğe bağlı · Doğrulanan üyelere 100 bonus puan.</span></div>
         <button id="member-open" class="member-open" type="button">Giriş / Üye ol</button>
       </section>
       <div class="hero">
@@ -67,11 +71,18 @@
 
       <section id="changelog" class="changelog" aria-labelledby="changelog-title">
         <details class="changelog-disclosure">
-          <summary class="changelog-toggle"><span class="changelog-title" id="changelog-title">Güncelleme notları</span><span class="release-version latest-version">v0.11</span><span class="changelog-chevron" aria-hidden="true"></span></summary>
+          <summary class="changelog-toggle"><span class="changelog-title" id="changelog-title">Güncelleme notları</span><span class="release-version latest-version">v0.12</span><span class="changelog-chevron" aria-hidden="true"></span></summary>
           <div class="release-table-wrap">
             <table class="release-table" aria-labelledby="changelog-title">
               <thead><tr><th scope="col">Sürüm / tarih</th><th scope="col">Değişiklikler</th></tr></thead>
               <tbody>
+                <tr><th scope="row"><span class="release-version">v0.12</span><time datetime="2027-01-02">2 Ocak 2027</time></th><td><span class="release-title">Üyelik doğrulama bildirimleri</span>
+                  <ul class="release-notes">
+                    <li>Kayıt sonrası yeşil e-posta onay bilgilendirmesi ve spam klasörünü kontrol etme hatırlatması eklendi.</li>
+                    <li>Doğrulama bağlantısından dönüşte başarılı hesap doğrulaması veya anlaşılır hata bildirimi gösterilir; şifre sıfırlama akışı korunur.</li>
+                    <li>Resend üzerinden gerçek e-posta ve üyelik XP akışı test edildi. E-posta doğrulama dönüş adresi kullanılan siteye göre seçilir.</li>
+                  </ul>
+                </td></tr>
                 <tr><th scope="row"><span class="release-version">v0.11</span><time datetime="2027-01-02">2 Ocak 2027</time></th><td><span class="release-title">İsteğe bağlı üyelik altyapısı</span>
                   <ul class="release-notes">
                     <li>E-posta ile kayıt, doğrulama, giriş, çıkış ve şifre sıfırlama eklendi; misafir olarak oynamaya devam edilebilir.</li>
@@ -225,6 +236,16 @@
         <button id="member-forgot" class="member-text-button" type="button">Şifremi unuttum</button>
         <button id="member-resend" class="member-text-button hidden" type="button">Doğrulama e-postasını yeniden gönder</button>
       </form>
+      <div id="member-confirmation" class="member-confirmation hidden">
+        <div class="member-success-panel" role="status" aria-live="polite">
+          <span class="member-success-icon" aria-hidden="true">✓</span>
+          <strong>Onay e-postası isteğin başarıyla alındı!</strong>
+          <p>Yeni veya henüz doğrulanmamış bir hesapsa e-posta adresine doğrulama bağlantısı gönderilir. Gelen kutunu ve spam / gereksiz e-posta klasörünü kontrol et.</p>
+          <p>Bağlantıyı bu tarayıcıda aç. Adresin zaten kayıtlıysa giriş yapabilirsin.</p>
+        </div>
+        <button id="member-confirm-login" class="primary" type="button">Giriş yap</button>
+        <button id="member-confirm-resend" class="member-text-button" type="button">Doğrulama e-postasını yeniden gönder</button>
+      </div>
       <div id="member-account" class="member-account hidden">
         <div class="member-balance"><div><span>Üyelik bonusu</span><strong id="member-bonus">—</strong></div><div><span>Hesap XP'si</span><strong id="member-xp">—</strong></div></div>
         <p class="member-help">Hesap XP'si eğlence amaçlıdır; ödül puanı değildir. Haftalık ödül ve davet bonusu daha sonra açılacak.</p>
@@ -256,6 +277,6 @@
   <script src="js/reports.js?v=07"></script>
   <script src="js/app.js?v=011"></script>
   <script src="js/vendor/supabase-2.121.0.js?v=011"></script>
-  <script src="js/members.js?v=011"></script>
+  <script src="js/members.js?v=012"></script>
 </body>
 </html>
