@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#dce5ee">
   <title>QuizWorld – Bilgi Yarışması</title>
-  <link rel="stylesheet" href="css/style.css?v=07">
+  <link rel="stylesheet" href="css/style.css?v=08">
 </head>
 <body>
   <main class="app">
@@ -46,6 +46,87 @@
       <div class="section-heading"><div><h2>Klasik · Kategoriler</h2><p>Oynamak istediğin konuyu seç.</p></div><span id="category-count" class="category-count">7 kategori</span></div>
       <div class="game-settings"><label for="difficulty">Zorluk</label><select id="difficulty"><option value="mixed">Karma</option><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select><span>Her tur 5 soru · Soru başına 15 saniye</span></div>
       <div id="categories" class="categories"></div>
+
+      <section id="changelog" class="changelog" aria-labelledby="changelog-title">
+        <div class="section-heading changelog-heading">
+          <div><h2 id="changelog-title">Güncelleme notları</h2><p>QuizWorld'ün ilk sürümünden bugüne gelişim yolculuğu.</p></div>
+        </div>
+        <div class="release-list">
+          <details class="release" open>
+            <summary><span class="release-version">v0.8</span><span class="release-title">Güncelleme geçmişi</span><time datetime="2027-01-02">2 Ocak 2027</time></summary>
+            <ul class="release-notes">
+              <li>İlk sürümden itibaren tüm geliştirmeleri içeren güncelleme notları eklendi.</li>
+              <li>Her sürümün tarihi ve yapılan değişiklikler tek bir yerde toplanarak gelişim süreci daha şeffaf hale getirildi.</li>
+            </ul>
+          </details>
+          <details class="release" open>
+            <summary><span class="release-version">v0.7</span><span class="release-title">Soru bildirimi ve veritabanı</span><time datetime="2027-01-02">2 Ocak 2027</time></summary>
+            <ul class="release-notes">
+              <li>Her sorunun altına hata nedeni ve isteğe bağlı açıklama ile birlikte “Hatalı soru bildir” seçeneği eklendi.</li>
+              <li>Supabase veritabanı bağlantısı kuruldu ve 1.000 soru, seçenekleri ve doğru cevaplarıyla birlikte merkezi kataloğa aktarıldı.</li>
+              <li>Bildirimlerin sunucuda doğrulanması ve saklanması, yetkisiz veri erişiminin engellenmesi ve tekrar gönderimlerin sınırlandırılması sağlandı.</li>
+              <li>Canlı site üzerinden bir test bildirimi gönderilerek veritabanında kaydedildiği doğrulandı.</li>
+            </ul>
+          </details>
+          <details class="release">
+            <summary><span class="release-version">v0.6</span><span class="release-title">Daha canlı ve yumuşak tasarım</span><time datetime="2027-01-02">2 Ocak 2027</time></summary>
+            <ul class="release-notes">
+              <li>Yumuşak mavi-gri pastel arka plan, koyu indigo giriş alanı ve daha az göz alan renkler kullanıldı.</li>
+              <li>Açılış animasyonları, hareketli kategori kartları ve buton basma efektleri eklendi.</li>
+              <li>Doğru ve yanlış cevaplara ayrı animasyonlar, sonuç ekranına kupa animasyonu eklendi.</li>
+              <li>Mobil görünüm düzenlendi ve hareket azaltma tercihine uyum sağlandı.</li>
+            </ul>
+          </details>
+          <details class="release">
+            <summary><span class="release-version">v0.5</span><span class="release-title">1.000 soruluk büyük genişleme</span><time datetime="2027-01-02">2 Ocak 2027</time></summary>
+            <ul class="release-notes">
+              <li>853 yeni soru eklenerek soru havuzu 147'den tam 1.000'e yükseltildi.</li>
+              <li>7 kategoriye dağıtılan soruların 335'i kolay, 336'sı orta, 329'u zor olarak sınıflandırıldı.</li>
+              <li>Kategori bazlı soru dosyaları oluşturularak soru havuzunun sürdürülebilir biçimde genişletilmesi kolaylaştırıldı.</li>
+              <li>Tekrarlanan soru metinleri, dört farklı seçenek, cevap indeksleri ve oyun akışları için otomatik yapısal testler genişletildi.</li>
+              <li>v0.4'te geliştirilen Maraton ve Günlük Yarışma ilk kez bu paketle canlı siteye alındı.</li>
+            </ul>
+          </details>
+          <details class="release">
+            <summary><span class="release-version">v0.4</span><span class="release-title">Maraton ve Günlük Yarışma</span><time datetime="2027-01-01">1 Ocak 2027</time></summary>
+            <div class="release-body"><p class="release-context">Geliştirme aşaması · v0.5 ile birlikte yayınlandı.</p>
+              <ul class="release-notes">
+                <li>7 kategoriden karma 10 soru ve 100 puanlık ayrı Maraton rekoru eklendi.</li>
+                <li>Türkiye saatine göre her gün değişen ve tüm oyuncular için aynı soruları kullanan Günlük Yarışma geliştirildi.</li>
+                <li>Günlük yarışmayı tamamlayan oyunculara 20 bonus XP ve katılım serisi eklendi.</li>
+                <li>Aynı gün ikinci kez XP kazanılmasının önüne geçildi; tamamlanan günlük sonuç yeniden görüntülenebilir hale getirildi.</li>
+              </ul>
+            </div>
+          </details>
+          <details class="release">
+            <summary><span class="release-version">v0.3</span><span class="release-title">Daha derin oyun sistemi</span><time datetime="2027-01-01">1 Ocak 2027</time></summary>
+            <ul class="release-notes">
+              <li>112 yeni soru eklenerek 7 kategoride toplam 147 soruya ulaşıldı.</li>
+              <li>Karma, kolay, orta ve zor zorluk seçenekleriyle rastgele 5 soruluk turlar geliştirildi.</li>
+              <li>Soru ve cevap seçenekleri karıştırılmaya başlandı; aynı turdaki soru tekrarları engellendi.</li>
+              <li>XP, seviye atlama, doğru cevap serisi, başarı oranı ve tamamlanan yarışma istatistikleri eklendi.</li>
+              <li>Önceki kişisel rekorlar korunarak ilerleme tarayıcıda saklanmaya başlandı.</li>
+            </ul>
+          </details>
+          <details class="release">
+            <summary><span class="release-version">v0.2</span><span class="release-title">Yenilenen oyun ekranları</span><time datetime="2027-01-01">1 Ocak 2027</time></summary>
+            <ul class="release-notes">
+              <li>Mobil öncelikli mor-sarı ana sayfa, renkli kategori kartları ve kişisel rekor göstergesi tasarlandı.</li>
+              <li>Yarışma ve sonuç ekranları yenilendi.</li>
+              <li>Rastgele oyna seçeneği, canlı puan göstergesi, son 5 saniye uyarısı ve yarışmadan çıkış onayı eklendi.</li>
+              <li>Mevcut 7 kategori ve 35 soru korundu.</li>
+            </ul>
+          </details>
+          <details class="release">
+            <summary><span class="release-version">v0.1</span><span class="release-title">İlk çalışan sürüm</span><time datetime="2027-01-01">1 Ocak 2027</time></summary>
+            <ul class="release-notes">
+              <li>İlk QuizWorld prototipinin eksik soru ve JavaScript dosyaları geri yüklenerek yarışmalar çalışır hale getirildi.</li>
+              <li>7 kategori ve 35 soruluk başlangıç havuzu kullanıma hazır hale getirildi.</li>
+              <li>15 saniyelik soru süresi, 10 puanlık doğru cevap, kişisel rekor, tekrar oynama ve ana sayfaya dönüş işlevleri doğrulandı.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
     </section>
 
     <section id="quiz" class="panel quiz hidden">
