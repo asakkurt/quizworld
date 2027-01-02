@@ -7,6 +7,7 @@ let profile = parseProfile(readStorage(PROFILE_KEY));
 let best = Math.max(safeCount(Number(readStorage(BEST_KEY) || 0)),profile.modes.classic.best);
 profile.modes.classic.best=best;
 let category = "", difficulty = "mixed", mode = "classic", roundDay = "", questions = [], responses = [], index = 0, score = 0, correctCount = 0, timeoutCount = 0;
+let memberRound=null;
 let streak = 0, bestStreak = 0, timerId = null, seconds = 15, locked = true, roundRecorded = false;
 const HISTORY_KEY = "quizworld-question-history-v1";
 let recent = parseQuestionHistory(readStorage(HISTORY_KEY));
@@ -92,6 +93,7 @@ function beginRound() {
   index = score = correctCount = timeoutCount = streak = bestStreak = 0;
   responses = [];
   roundRecorded = false;
+  memberRound=window.QuizWorldMembers?.beginRound()||null;
 
   $("current-score").textContent = 0;
   $("current-streak").textContent = 0;
@@ -133,7 +135,7 @@ function chooseAnswer(choice) {
   if (locked || quiz.classList.contains("hidden")) return;
   locked = true; clearInterval(timerId);
   const correct = questions[index][2], buttons = [...$("answers").children];
-  responses.push({category:questions[index][4],correct:choice===correct});
+  responses.push({category:questions[index][4],correct:choice===correct,question:questions[index][0],answer:choice===-1?null:questions[index][1][choice]});
   buttons.forEach((b,i) => { b.disabled = true; if (i===correct) b.classList.add("correct"); else if (i===choice) b.classList.add("wrong"); });
   if (choice === correct) {
     score += 10; correctCount++; streak++; bestStreak = Math.max(bestStreak, streak);
@@ -181,6 +183,13 @@ function finishQuiz() {
   const newLevel=Math.floor(profile.xp/XP_PER_LEVEL)+1;
   const heading=correctCount===questions.length ? "Mükemmel sonuç!" : correctCount===0 ? "Bir sonraki yarışmada daha iyisi!" : "Yarışma tamamlandı!";
   renderResult(heading,score+bonus,newLevel>oldLevel?`🎉 Seviye ${newLevel} açıldı!`:"",bestSaved&&profileSaved?"":"Bu tarayıcı ilerlemeyi kaydedemedi. Puanın yalnızca bu oturumda saklanıyor.");
+  const round=memberRound;
+  if(round&&window.QuizWorldMembers){
+    $("member-round-status").textContent="Hesap XP'si kaydediliyor…";
+    window.QuizWorldMembers.submitRound(round,mode,responses).then(message=>{
+      if(memberRound===round&&!result.classList.contains("hidden"))$("member-round-status").textContent=message||"Hesap XP'si kaydedilemedi; oyun sonucun cihazında duruyor.";
+    });
+  }
 }
 function renderResult(heading, earnedXP, levelText, storageText, archived=false) {
   $("final-score").textContent=score;
@@ -192,6 +201,7 @@ function renderResult(heading, earnedXP, levelText, storageText, archived=false)
   $("result-xp").textContent=archived ? `Günün kazancı: +${earnedXP} XP` : `+${earnedXP} XP`;
   $("level-up").textContent=levelText || (mode==="daily" ? "20 XP günlük tamamlama bonusu dahil." : "");
   $("storage-note").textContent=storageText;
+  $("member-round-status").textContent="";
   if (mode==="daily") $("again-btn").classList.add("hidden"); else $("again-btn").classList.remove("hidden");
   show(result);
 }

@@ -17,7 +17,7 @@ function boot(storage = new Map(), unavailable = false) {
     localStorage:{getItem:k=>{if(unavailable)throw Error('disabled');return storage.get(k)},setItem:(k,v)=>{if(unavailable)throw Error('disabled');storage.set(k,v)}},
     setInterval:fn=>{tick=fn;return 1},clearInterval:()=>{tick=null}
   });
-  for(const [,path] of html.matchAll(/<script src="([^"?]+\.js)(?:\?[^"]*)?"/g)) vm.runInContext(fs.readFileSync(root+'/'+path,'utf8'),context);
+  for(const [,path] of html.matchAll(/<script src="([^"?]+\.js)(?:\?[^"]*)?"/g)) if(!path.startsWith("js/vendor/")&&path!=="js/members.js")vm.runInContext(fs.readFileSync(root+'/'+path,'utf8'),context);
   return {elements,context,storage,eval:code=>vm.runInContext(code,context),hidden:id=>elements[id].classList.contains('hidden'),click:(id,i)=>i===undefined?elements[id].click():elements[id].children[i].click(),tick:()=>tick?.(),running:()=>!!tick,confirm:v=>{confirmExit=v}};
 }
 const storage=new Map([['quizworld-best-score-v1','40']]), game=boot(storage);

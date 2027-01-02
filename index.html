@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#dce5ee">
   <title>QuizWorld – Bilgi Yarışması</title>
-  <link rel="stylesheet" href="css/style.css?v=010">
+  <link rel="stylesheet" href="css/style.css?v=011">
 </head>
 <body>
   <main class="app">
     <aside class="announcement" aria-label="QuizWorld geliştirme hedefleri">
-      <div class="announcement-label"><span class="announcement-dot" aria-hidden="true"></span><span>Planlanan özellikler <small>Henüz aktif değil</small></span></div>
+      <div class="announcement-label"><span class="announcement-dot" aria-hidden="true"></span><span>Üyelik ve planlar <small>Diğer özellikler henüz aktif değil</small></span></div>
       <input class="announcement-pause" type="checkbox" id="announcement-pause">
       <label class="announcement-control" for="announcement-pause"><span class="pause-label">Ⅱ <span>Duraklat</span></span><span class="resume-label">▶ <span>Devam et</span></span></label>
       <div class="announcement-window">
         <ul class="announcement-rotor">
-          <li class="announcement-face"><span aria-hidden="true">🎁</span><strong>Üye olan her kullanıcıya 100 puan bonus hediye!</strong></li>
-          <li class="announcement-face"><span aria-hidden="true">🏆</span><strong>Her hafta 10.000 TL değerinde ödül havuzu!</strong></li>
-          <li class="announcement-face"><span aria-hidden="true">🧠</span><strong>7 farklı kategoride toplamda +10.000 soru!</strong></li>
-          <li class="announcement-face"><span aria-hidden="true">🎮</span><strong>Tek kişilik, iki kişilik ya da Multiplayer mod ile dilediğiniz gibi oynayın!</strong></li>
+          <li class="announcement-face"><span aria-hidden="true">🎁</span><strong>Doğrulanmış her üyeye 100 bonus puan hediye!</strong></li>
+          <li class="announcement-face"><span aria-hidden="true">🏆</span><strong>Yakında: Her hafta 10.000 TL değerinde ödül havuzu!</strong></li>
+          <li class="announcement-face"><span aria-hidden="true">🧠</span><strong>Hedef: 7 farklı kategoride toplamda +10.000 soru!</strong></li>
+          <li class="announcement-face"><span aria-hidden="true">🎮</span><strong>Yakında: Tek kişilik, iki kişilik ya da Multiplayer mod ile dilediğiniz gibi oynayın!</strong></li>
         </ul>
       </div>
     </aside>
@@ -28,6 +28,11 @@
     </header>
 
     <section id="home">
+      <section class="member-strip" aria-label="QuizWorld üyeliği">
+        <span class="member-emblem" aria-hidden="true">♟</span>
+        <div class="member-copy"><strong id="member-summary">Misafir olarak oynuyorsun</strong><span id="member-subtitle">Üyelik isteğe bağlı · E-posta doğrulaması test aşamasında.</span></div>
+        <button id="member-open" class="member-open" type="button">Giriş / Üye ol</button>
+      </section>
       <div class="hero">
         <div class="hero-copy">
           <h1>Bilginle<br> <span>fark yarat!</span></h1>
@@ -62,11 +67,18 @@
 
       <section id="changelog" class="changelog" aria-labelledby="changelog-title">
         <details class="changelog-disclosure">
-          <summary class="changelog-toggle"><span class="changelog-title" id="changelog-title">Güncelleme notları</span><span class="release-version latest-version">v0.10</span><span class="changelog-chevron" aria-hidden="true"></span></summary>
+          <summary class="changelog-toggle"><span class="changelog-title" id="changelog-title">Güncelleme notları</span><span class="release-version latest-version">v0.11</span><span class="changelog-chevron" aria-hidden="true"></span></summary>
           <div class="release-table-wrap">
             <table class="release-table" aria-labelledby="changelog-title">
               <thead><tr><th scope="col">Sürüm / tarih</th><th scope="col">Değişiklikler</th></tr></thead>
               <tbody>
+                <tr><th scope="row"><span class="release-version">v0.11</span><time datetime="2027-01-02">2 Ocak 2027</time></th><td><span class="release-title">İsteğe bağlı üyelik altyapısı</span>
+                  <ul class="release-notes">
+                    <li>E-posta ile kayıt, doğrulama, giriş, çıkış ve şifre sıfırlama eklendi; misafir olarak oynamaya devam edilebilir.</li>
+                    <li>Doğrulanmış üyelere hesap başına bir kez 100 bonus puan ve tamamlanan oyunlardan ayrı hesap XP'si kazandıran altyapı kuruldu.</li>
+                    <li>Haftalık ödüller ve davet bonusları henüz etkin değildir; genel kayıt için e-posta gönderim servisi kurulmalıdır.</li>
+                  </ul>
+                </td></tr>
                 <tr><th scope="row"><span class="release-version">v0.10</span><time datetime="2027-01-02">2 Ocak 2027</time></th><td><span class="release-title">Dönen duyurular ve kompakt güncelleme notları</span>
                   <ul class="release-notes">
                     <li>Gelecekte planlanan üyelik bonusu, ödül havuzu, geniş soru bankası ve çok oyunculu modlar için beş saniyede bir dönen duyuru barı eklendi.</li>
@@ -174,6 +186,7 @@
       <div class="result-stats"><div><strong id="result-correct">0</strong><span>Doğru</span></div><div><strong id="result-wrong">0</strong><span>Yanlış</span></div><div><strong id="result-timeout">0</strong><span>Süre doldu</span></div></div>
       <div class="xp-reward"><strong id="result-xp">+0 XP</strong><span id="level-up"></span></div>
       <p id="storage-note" class="storage-note" aria-live="polite"></p>
+      <p id="member-round-status" class="storage-note" role="status"></p>
       <div class="result-actions"><button id="again-btn" class="primary" type="button">Tekrar oyna ↻</button><button id="home-btn" class="secondary" type="button">Ana sayfaya dön</button></div>
     </section>
     <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-title">
@@ -199,6 +212,28 @@
         </div>
       </form>
     </dialog>
+    <dialog id="member-dialog" class="member-dialog" aria-labelledby="member-title">
+      <div class="member-dialog-heading"><h2 id="member-title">QuizWorld'e hoş geldin</h2><button id="member-close" class="member-close" type="button" aria-label="Kapat">×</button></div>
+      <p id="member-description" class="member-description"></p>
+      <div id="member-tabs" class="member-tabs" role="group" aria-label="Üyelik işlemi"><button id="member-login-tab" type="button" aria-pressed="true">Giriş yap</button><button id="member-signup-tab" type="button" aria-pressed="false">Üye ol</button></div>
+      <form id="member-form" class="member-form">
+        <div id="member-name-wrap" class="member-field hidden"><label for="member-name">Oyuncu adı</label><input id="member-name" type="text" autocomplete="nickname" minlength="2" maxlength="24" placeholder="Örn. BilgiAvcısı"></div>
+        <div id="member-email-wrap" class="member-field"><label for="member-email">E-posta</label><input id="member-email" type="email" autocomplete="email" maxlength="254" required placeholder="ornek@posta.com"></div>
+        <div id="member-password-wrap" class="member-field"><label for="member-password">Şifre</label><input id="member-password" type="password" autocomplete="current-password" maxlength="128" required placeholder="En az 8 karakter"></div>
+        <p id="member-data-note" class="member-help hidden">Hesap için e-posta adresin, oyuncu adın ve üyelik ilerlemen Supabase üzerinden saklanır. Şifren bizim tarafımızdan görüntülenmez.</p>
+        <button id="member-submit" class="primary" type="submit">Giriş yap</button>
+        <button id="member-forgot" class="member-text-button" type="button">Şifremi unuttum</button>
+        <button id="member-resend" class="member-text-button hidden" type="button">Doğrulama e-postasını yeniden gönder</button>
+      </form>
+      <div id="member-account" class="member-account hidden">
+        <div class="member-balance"><div><span>Üyelik bonusu</span><strong id="member-bonus">—</strong></div><div><span>Hesap XP'si</span><strong id="member-xp">—</strong></div></div>
+        <p class="member-help">Hesap XP'si eğlence amaçlıdır; ödül puanı değildir. Haftalık ödül ve davet bonusu daha sonra açılacak.</p>
+        <p class="member-help">Önceki cihaz ilerlemen korunur; hesap XP'si üye olarak tamamladığın yeni oyunlardan başlar.</p>
+        <button id="member-logout" class="secondary" type="button">Çıkış yap</button>
+      </div>
+      <p id="member-status" class="member-status" role="status" aria-live="polite"></p>
+      <button id="member-guest" class="member-text-button" type="button">Misafir olarak devam et</button>
+    </dialog>
     <footer>QuizWorld</footer>
   </main>
   <script src="js/questions.js?v=05"></script>
@@ -219,6 +254,8 @@
   <script src="js/engine.js?v=09"></script>
   <script src="js/report-config.js?v=07"></script>
   <script src="js/reports.js?v=07"></script>
-  <script src="js/app.js?v=09"></script>
+  <script src="js/app.js?v=011"></script>
+  <script src="js/vendor/supabase-2.121.0.js?v=011"></script>
+  <script src="js/members.js?v=011"></script>
 </body>
 </html>

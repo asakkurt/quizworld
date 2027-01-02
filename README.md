@@ -1,6 +1,6 @@
 # QuizWorld
 
-Türkçe bilgi yarışması platformu — v0.10.
+Türkçe bilgi yarışması platformu — v0.11.
 
 ## Çalıştırma
 `index.html` dosyasını tarayıcıda açabilir veya GitHub Pages üzerinden oynayabilirsin. Kurulum gerekmez.
@@ -14,11 +14,11 @@ Türkçe bilgi yarışması platformu — v0.10.
 - `js/app.js`: Ekranlar, etkileşim ve yerel kayıt
 - `tests/quizworld.test.cjs`: Otomatik oyun ve veri testleri (`node tests/quizworld.test.cjs`)
 
-## Güncelleme geçmişi (v0.10)
-Ana sayfanın altındaki güncelleme notları, v0.1–v0.10 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
+## Güncelleme geçmişi (v0.11)
+Ana sayfanın altındaki güncelleme notları, v0.1–v0.11 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde tabloyu güncel tut. Geçmiş, varsayılan olarak kapalı tek bir erişilebilir açılır bölümde yer alır.
 
 ## Duyuru barı (v0.10)
-Dört yüzlü bar her beş saniyede aşağıdan yukarıya döner, 20 saniyede başa döner. Duraklatma kontrolü ve azaltılmış hareket desteği vardır. Üyelik bonusu, 10.000 TL ödül havuzu, 10.000+ soru ve çok oyunculu oyun modları **henüz mevcut olmayan geliştirme hedefleridir**. Bu sürüm bu özellikleri etkinleştirmez; canlı soru sayısı 3.500 olarak kalır.
+Dört yüzlü bar her beş saniyede aşağıdan yukarıya döner, 20 saniyede başa döner. Duraklatma kontrolü ve azaltılmış hareket desteği vardır. v0.11 doğrulanmış üyelere 100 bonus puanı etkinleştirir; 10.000 TL ödül havuzu, 10.000+ soru ve çok oyunculu oyun modları **henüz mevcut olmayan geliştirme hedefleridir**. Canlı soru sayısı 3.500 olarak kalır.
 
 ## Görünüm (v0.6)
 - Yumuşak mavi-gri pastel zemin, renkli kartlar ve koyu indigo giriş alanı.
@@ -37,7 +37,7 @@ Dört yüzlü bar her beş saniyede aşağıdan yukarıya döner, 20 saniyede ba
 - Her 100 XP ile yeni seviye; doğru cevap serisi, tamamlanan tur sayısı ve doğruluk oranı.
 - Eski kişisel rekor korunur. v0.3 ilerleme bilgileri korunur. Modlara göre rekor ve toplamlar ayrı saklanır.
 
-Not: Hesap, sunucu veya çevrimiçi liderlik tablosu henüz yoktur. Rekor ve ilerleme sadece kullanılan tarayıcıda saklanır. Zorluk etiketleri ilk editoryal değerlendirmedir; kullanıcı testleriyle iyileştirilebilir.
+Not: v0.11 isteğe bağlı hesap ekler. Kişisel rekor, oyun seviyesi, cihaz XP’si ve eski ilerleme tarayıcıda kalır. Üyelik bonusu ve yeni üye oyunlarından kazanılan ayrı hesap XP’si sunucuda saklanır. Çevrimiçi liderlik tablosu yoktur. Zorluk etiketleri ilk editoryal değerlendirmedir; kullanıcı testleriyle iyileştirilebilir.
 
 ## Soru kalitesi
 Yeni sorular özgün biçimde hazırlandı; v0.9 için elle derlenmiş olgular ve Wikidata CC0 yapılandırılmış verileri kullanıldı (https://www.wikidata.org/wiki/Wikidata:Licensing). sözdizimi, benzersizlik, seçenek ve doğru cevap indeksleri otomatik test edilir. Tüm soruların içerik bazında bağımsız kaynaklarla doğrulanması ve zorluk kalibrasyonu tamamlanmadı. Seçilmiş spor kuralları için başvurulan kaynaklar:
@@ -55,3 +55,18 @@ Yeni sorular özgün biçimde hazırlandı; v0.9 için elle derlenmiş olgular v
 - Raporlar Supabase Table Editor'da `question_reports` tablosunda; soru ve şıklar `quiz_questions` tablosunda izlenebilir. Durumlar: new, reviewing, resolved, dismissed.
 - Otomatik kontroller: `node tests/reports.test.cjs` ve mevcut oyun testleri.
 - Anonim bildirimlerin işlem hacmi veritabanında sınırlanır (100/saat, 500/gün, soru başına 20/gün). Bu bot koruması değildir; geniş kitleye açılmadan CAPTCHA/ek hız sınırlama planlanmalı. Kullanıcı adı, e-posta veya cihaz kimliği istenmez. Açıklamalarda kişisel bilgi yazılmaması hatırlatılır. Sunucu testleri: 1.000 kayıt doğrulandı; geçerli bildirim, tekrar gönderim, hatalı girdi, farklı tarayıcı origin’i, anonim doğrudan erişim reddi ve soru başına kota test edildi. Bir adet açıkça işaretlenmiş sistem testi kaydı bırakıldı. RLS politikası olmaması bu iki tablo için bilinçli: anonim ve authenticated rollerin bütün tablo hakları geri alınmıştır; yalnızca sunucu rolü yazabilir. Gerçek tarayıcı görsel kontrolü henüz yapılmadı.
+
+## Üyelik (v0.11)
+- Oyunlar giriş yapmadan kullanılabilir; oyuncu adı, e-posta ve en az 8 karakterli şifre ile kayıt, e-posta doğrulaması, giriş, oturumun saklanması, yerel çıkış, şifre sıfırlama ve doğrulama e-postasını yeniden gönderme.
+- Resmi Supabase SDK v2.121.0, sürümü sabitlenerek yerel `js/vendor/supabase-2.121.0.js` dosyasına alındı. Paket kilidi ve MIT lisansı saklandı; istemcide yalnızca publishable anahtar bulunur. SDK oturumları PKCE ve standart tarayıcı depolamasıyla yönetir. E-posta bağlantısını isteğin yapıldığı aynı tarayıcıda açmak önerilir.
+- `supabase/002_members.sql` yalnızca yeni üyelik tablolarını/işlevlerini ekler; mevcut 3.500 soru, bildirimler ve yerel ilerleme korunur.
+- `member_profiles`: doğrulanmış hesap başına tek profil; 100 başlangıç bonusu, hesap XP’si. Sadece hesap sahibi okuyabilir; tarayıcı doğrudan değiştiremez. E-posta ikinci bir tabloya kopyalanmaz. Doğrulama sonrası tetikleyici profili bir kez oluşturur.
+- `member_practice_rounds`: her tur için sunucuda idempotent hesap XP’si; doğru seçenek merkezi soru kataloğuyla kontrol edilir. Günlük oyun bir kez bonus kazanır, hesap başına 100 tur/gün sınırı vardır. Mevcut sorular/cevaplar istemciye açık olduğu için **bu XP doğrulanmış rekabet puanı değildir, gerçek ödüllerle ilişkilendirilmemelidir.** Önceki yerel XP taşınmaz; hesap XP’si giriş yaptıktan sonra başlatılan yeni turlardan gelir. Bağlantı hatasında yerel oyun devam eder fakat hesap XP kaydı gerçekleşmeyebilir.
+- Haftalık ödül havuzu, davet bonusları, hesap silme arayüzü, kötüye kullanım koruması ve herkese açık gizlilik/ödül koşulları sonraki adımlardır.
+- Test: `node tests/members.test.cjs` (SDK taklidiyle kullanıcı akışları), diğer oyun testleri. `tests/members-db.sql` yönetici SQL oturumunda rollback ile üyelik izolasyonu, bonus, XP ve tekrar gönderim doğrulamasıdır. Yeni gerçek kullanıcı e-postası gönderilmemiştir.
+- Güvenlik danışmanı, RLS etkin olup politikası olmayan `member_practice_rounds`, `quiz_questions`, `question_reports` tablolarında INFO bildirir; tüm istemci hakları kaldırıldığından bu kısıt bilinçli. Performans uyarısı yok.
+
+### Kullanıcıya açmadan önce e-posta ayarı (zorunlu)
+1. Supabase [Authentication → URL Configuration](https://supabase.com/dashboard/project/rguhboyfkgqnpwsxidma/auth/url-configuration) bölümünde Site URL ve Redirect URLs içerisinde tam `https://asakkurt.github.io/quizworld/` adresi olmalı. Yeni domain eklenirse bu ayar ve `js/members.js` içindeki doğrulama dönüş adresi güncellenir.
+2. Email provider açık ve Confirm email etkin kalmalı. Varsayılan Supabase SMTP yalnızca proje ekibi e-postalarına gönderim yapar; [özel SMTP](https://supabase.com/docs/guides/auth/auth-smtp) veya e-posta gönderim hook'u genel kayıt için gereklidir. SMTP bilgileri sadece Supabase dashboard'da girilmeli, GitHub'a eklenmemelidir.
+3. Projenin [SMTP ekranı](https://supabase.com/dashboard/project/rguhboyfkgqnpwsxidma/auth/smtp) üzerinden kullanıcının seçtiği servisi yapılandır. Ardından proje ekibindeki ve ekip dışındaki yetkili test adresleriyle gerçek kayıt/e-posta doğrulama, yeniden giriş, şifre resetleme ve üye XP senaryolarını doğrula. Şu an bu uçtan uca e-posta akışı test edilmedi.
