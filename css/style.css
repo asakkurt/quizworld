@@ -313,3 +313,36 @@ button:focus-visible,select:focus-visible { outline:3px solid #5145bd; outline-o
 #report-status:empty { display:none; }
 .report-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .report-dialog button:disabled { opacity:.65; cursor:default; }
+
+/* v0.8 — compact release history at the bottom of the home page. */
+.changelog { margin-top:42px; padding-top:5px; border-top:1px solid var(--line); }
+.changelog-heading { margin-top:24px; }
+.release-list { display:grid; gap:9px; }
+.release { background:var(--paper); border:1px solid var(--line); border-radius:15px; overflow:hidden; }
+.release summary { display:grid; grid-template-columns:64px minmax(0,1fr) max-content 15px; align-items:center; gap:12px; min-height:58px; padding:13px 17px; cursor:pointer; list-style:none; color:var(--ink); }
+.release summary::-webkit-details-marker { display:none; }
+.release summary::after { content:""; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); justify-self:center; transition:transform .18s; }
+.release[open] summary::after { transform:rotate(225deg); }
+.release summary:focus-visible { outline:3px solid var(--purple); outline-offset:-4px; border-radius:12px; }
+.release-version { width:fit-content; min-width:51px; padding:5px 8px; border-radius:8px; background:#dedff7; color:#40358e; font-weight:850; text-align:center; font-size:.8rem; }
+.release:first-child .release-version { background:#5145bd; color:white; }
+.release-title { font-weight:800; font-size:.96rem; line-height:1.35; }
+.release time { color:var(--muted); font-size:.76rem; font-weight:600; white-space:nowrap; }
+.release[open] { border-color:#aebbd2; }
+.release[open] summary { border-bottom:1px solid var(--line); }
+.release-notes { display:grid; gap:7px; margin:0; padding:15px 20px 17px 38px; color:var(--muted); line-height:1.55; font-size:.87rem; }
+.release-notes li::marker { color:var(--purple); }
+.release-context { margin:13px 18px 0; font-size:.79rem; font-weight:650; color:var(--muted); }
+.release-body .release-notes { padding-top:9px; }
+@media (hover:hover) and (pointer:fine) { .release summary:hover { background:#e2e8f3; } }
+@media (max-width:620px) {
+  .changelog { margin-top:30px; }
+  .changelog-heading { margin-top:18px; }
+  .release summary { grid-template-columns:52px minmax(0,1fr) 12px; gap:4px 9px; min-height:64px; padding:12px; }
+  .release-version { grid-row:1/3; align-self:center; min-width:46px; }
+  .release-title { grid-column:2; grid-row:1; font-size:.9rem; }
+  .release time { grid-column:2; grid-row:2; font-size:.72rem; }
+  .release summary::after { grid-column:3; grid-row:1/3; }
+  .release-notes { font-size:.83rem; padding:13px 14px 14px 30px; }
+  .release-context { margin:12px 14px 0; }
+}

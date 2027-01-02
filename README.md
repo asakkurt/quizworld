@@ -1,6 +1,6 @@
 # QuizWorld
 
-Türkçe bilgi yarışması platformu — v0.7.
+Türkçe bilgi yarışması platformu — v0.8.
 
 ## Çalıştırma
 `index.html` dosyasını tarayıcıda açabilir veya GitHub Pages üzerinden oynayabilirsin. Kurulum gerekmez.
@@ -13,6 +13,9 @@ Türkçe bilgi yarışması platformu — v0.7.
 - `js/engine.js`: Soru seçimi, karıştırma ve profil kuralları
 - `js/app.js`: Ekranlar, etkileşim ve yerel kayıt
 - `tests/quizworld.test.cjs`: Otomatik oyun ve veri testleri (`node tests/quizworld.test.cjs`)
+
+## Güncelleme geçmişi (v0.8)
+Ana sayfanın altındaki güncelleme notları, v0.1–v0.8 sürümlerini en yeniden en eskiye gösterir. Tarihler Avrupa/Berlin saatine göre GitHub geçmişinden alınmıştır; v0.4 ayrı yayınlanmamış, v0.5 ile birlikte yayına girmiştir. Yeni sürümlerde listeyi güncel tut.
 
 ## Görünüm (v0.6)
 - Yumuşak mavi-gri pastel zemin, renkli kartlar ve koyu indigo giriş alanı.
